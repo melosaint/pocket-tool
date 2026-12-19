@@ -970,6 +970,12 @@ function resolveTextColor(color: ColorKey | Hexadecimal): string {
   return color === 'auto' ? '#f5f5f5' : CARD_COLORS[color].value
 }
 
+export function resolveColorPickerValue(color: ColorKey | Hexadecimal): number {
+  const value = isHex(color) ? color : CARD_COLORS[color].value === 'auto' ? '#f5f5f5' : CARD_COLORS[color].value
+
+  return Number.parseInt(value.replace('#', ''), 16)
+}
+
 function getTwemojiUrl(emoji: string): string {
   const code = [...emoji]
     .map(char => char.codePointAt(0)!.toString(16))

@@ -214,67 +214,21 @@ function votePrompt<T extends { components?: any[] }>(body: T): T {
 }
 
 client.api.interactions.respond = (async (applicationId, interactionId, interactionToken, body, messageId, options) => {
-  body.allowed_mentions ??= { parse: [] }
-
+  const isComponentsV2 = ((body.flags ?? 0) & MessageFlags.IsComponentsV2) !== 0
   const isVoiceMessage = ((body.flags ?? 0) & MessageFlags.IsVoiceMessage) !== 0
 
-  if (!isVoiceMessage && body.files?.length) {
-    const attachmentOffset = body.attachments?.length ?? 0
+  body.allowed_mentions ??= { parse: [] }
 
-    body.attachments = [
-      ...(body.attachments ?? []),
-      ...body.files.map((file, index) => ({
-        id: attachmentOffset + index,
-        filename: file.name,
-      })),
-    ]
-
-    const media = body.files
-      .filter(file => /\.(png|jpe?g|gif|webp|avif|bmp|svg|mp4|webm|mov|mkv)$/i.test(file.name))
-      .slice(0, 10)
-
-    if (media.length) {
-      body.components ??= []
-      body.components.push({
-        type: ComponentType.MediaGallery,
-        items: media.map(file => ({
-          media: {
-            url: `attachment://${file.name}`,
-          },
-        })),
-      })
-    }
-  }
-
-  if (!isVoiceMessage && !((body.flags ?? 0) & MessageFlags.IsComponentsV2)) {
-    body.components = [
-      ...(body.content
-        ? ([
-            {
-              type: ComponentType.TextDisplay,
-              content: body.content,
-            },
-          ] satisfies APIMessageTopLevelComponent[])
-        : []),
-      ...(body.components ?? []),
-    ]
-
-    body.content = undefined
-    body.flags = (body.flags ?? 0) | MessageFlags.IsComponentsV2
-  }
-
-  votePrompt(body)
+  if (!isVoiceMessage) votePrompt(body)
 
   const original = await client.api.interactions.getOriginalReply(applicationId, interactionToken).catch(() => null)
 
   try {
-    if (original) return client.api.interactions.editReply(applicationId, interactionToken, body, messageId, options)
-
-    const response = await client.api.interactions.reply(interactionId, interactionToken, body, options)
-
-    return response?.resource?.message
+    return original
+      ? await client.api.interactions.editReply(applicationId, interactionToken, body, messageId, options)
+      : (await client.api.interactions.reply(interactionId, interactionToken, body, options))!.resource!.message
   } catch (error) {
-    const code = typeof error === 'object' && error && 'code' in error ? error.code : undefined
+    const code = (error as any)?.code
     const blocked = MESSAGE_BLOCK_REASONS[code as keyof typeof MESSAGE_BLOCK_REASONS]
 
     if (!blocked) throw error
@@ -282,18 +236,25 @@ client.api.interactions.respond = (async (applicationId, interactionId, interact
     await client.api.interactions.deleteReply(applicationId, interactionToken).catch(() => null)
 
     body.flags = (body.flags ?? 0) | MessageFlags.Ephemeral
-    body.components ??= []
 
-    body.components.unshift({
-      type: ComponentType.Container,
-      components: [
-        {
-          type: ComponentType.TextDisplay,
-          content: `-# ${emoji('Exclamation')} Your command response has been made ephemeral due to ${hyperlink(blocked.article, blocked.reason)}.`,
-        },
-      ],
-    })
+    if (!isVoiceMessage) {
+      if (isComponentsV2) {
+        body.components ??= []
 
-    return client.api.interactions.followUp(applicationId, interactionToken, body, options)
+        body.components.unshift({
+          type: ComponentType.Container,
+          components: [
+            {
+              type: ComponentType.TextDisplay,
+              content: `-# ${emoji('Exclamation')} Your command response has been made ephemeral due to ${hyperlink(blocked.article, blocked.reason)}.`,
+            },
+          ],
+        })
+      } else {
+        body.content = `-# ${emoji('Exclamation')} Your command response has been made ephemeral due to ${hyperlink(blocked.article, blocked.reason)}.\n\n${body.content ?? ''}`
+      }
+    }
+
+    return await client.api.interactions.followUp(applicationId, interactionToken, body, options)
   }
 }) as typeof client.api.interactions.respond

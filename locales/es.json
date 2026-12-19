@@ -1,19 +1,5 @@
 {
   "commands": {
-    "avatar": {
-      "missing_avatar": "<@{userId}> no tiene un avatar.",
-      "buttons": {
-        "global": "Descargar Avatar",
-        "server": "Descargar Avatar de Servidor"
-      }
-    },
-    "banner": {
-      "missing_banner": "<@{userId}> no tiene un banner.",
-      "buttons": {
-        "global": "Descargar Banner",
-        "server": "Descargar Banner de Servidor"
-      }
-    },
     "credits": {
       "development": {
         "title": "-# **Desarrollo:**",
@@ -42,6 +28,7 @@
       },
       "user_installs": "> Instalaciones de Usuario:",
       "servers": "> Servidores:",
+      "command_usage": "Uso de Comandos",
       "today_command_usage": "-# **Uso de Comandos hoy:**",
       "today": "> Hoy:",
       "last_hour": "> Última Hora:",
@@ -95,15 +82,6 @@
       "members": "> Miembros:",
       "boosts": "> Mejoras:"
     },
-    "lastfm": {
-      "missing_api_key": "La clave de API de Last.fm no está configurada.",
-      "missing_track": "Ninguna cancion está siendo reproducida ahora mismo.",
-      "spotify": {
-        "missing_credentials": "Las credenciales de Spotify no están configuradas.",
-        "track_not_found": "No pude encontrar la cancion que estas escuchando."
-      },
-      "listening": "**{username}** esta escuchando **{track} **por **{artist} **"
-    },
     "role": {
       "role_info": "-# Información del Rol:",
       "id": "> ID:",
@@ -136,30 +114,6 @@
       "limit": "Has alcanzado el límite diario de {limit} mensajes TTS. Inténtalo de nuevo en {timestamp}.",
       "missing_text": "Por favor, proporciona un texto para convertirlo a voz."
     },
-    "twitter": {
-      "missing_api_key": "La clave de la API de Twitter de Tolgchu no está configurada.",
-      "tweet": {
-        "invalid_tweet": "Proporciona una URL o ID de tweet válido para ver el tweet.",
-        "quoting": "-# *Citando {tweet}, publicado por {author}*",
-        "replying": "-# *Respondiendo a {tweet}, publicado por {author}*",
-        "author": "-# Tuiteado por {verified} **{author}** ({username})",
-        "translated": "-# Los tweets traducidos pueden contener imprecisiones o no reflejar el contenido original",
-        "poll_ended": "Encuesta Terminada El:",
-        "poll_ends": "Encuesta Termina El:",
-        "votes": "Votos",
-        "tweeted": "-# Tuiteado El:",
-        "views": "Visualizaciones",
-        "button": {
-          "view": "Ver Tweet"
-        }
-      },
-      "profile": {
-        "posts": "Publicaciones",
-        "joined": "-# Se Unió El:",
-        "following": "Siguiendo",
-        "followers": "Seguidores"
-      }
-    },
     "user": {
       "missing_user": "Selecciona un usuario válido para ver la información.",
       "user_info": "-# **Información del Usuario:**",
@@ -186,50 +140,45 @@
       "forwarded": "Los mensajes reenviados no están soportados actualmente.",
       "missing_text_or_sticker": "Selecciona un mensaje que contenga texto o un sticker para citarlo.",
       "original": "Ir al mensaje original!",
-      "editor": "Editor de Citas\n-# Usa los menús siguientes para personalizar tu cita o generar una tarjeta aleatoria",
       "filter": "No puedes interactuar con los componentes del comando de otro usuario.",
-      "selects": {
-        "fonts": {
-          "placeholder": "Elige una Fuente"
+      "effects": {
+        "title": "Efectos de imagen",
+        "flip": {
+          "name": "Voltear horizontalmente",
+          "description": "Voltea horizontalmente la imagen de la cita."
         },
-        "font_size": {
-          "placeholder": "Elige un Tamaño",
-          "custom_label": "Tamaño de Fuente Personalizado",
-          "custom_selected_label": "Tamaño de Fuente: {size}px",
-          "custom_description": "Introduce un tamaño de fuente (en píxeles)",
-          "custom_selected_description": "Tamaño seleccionado actualmente"
+        "flop": {
+          "name": "Voltear verticalmente",
+          "description": "Voltea verticalmente la imagen de la cita."
         },
-        "color": {
-          "placeholder": "Elige un Color",
-          "custom_label": "Color de Texto Personalizado",
-          "custom_selected_label": "Color de Texto Personalizado: {color}",
-          "custom_description": "Introduce un código de color (hex)",
-          "custom_selected_description": "Color seleccionado actualmente"
+        "grayscale": {
+          "name": "Escala de grises",
+          "description": "Convierte la imagen de la cita a escala de grises."
         },
-        "effects_placeholder": "¡Elige Algunos Efectos!"
-      },
-      "button": {
-        "random_label": "¡Sorpréndeme!"
+        "blur": {
+          "name": "Desenfoque",
+          "description": "Aplica un desenfoque gaussiano a la imagen de la cita."
+        },
+        "brightness": {
+          "name": "Aumentar brillo",
+          "description": "Aumenta el brillo de la imagen de la cita."
+        },
+        "pixelate": {
+          "name": "Pixelar",
+          "description": "Aplica un efecto pixelado a la imagen de la cita."
+        }
       },
       "modals": {
-        "custom_font_size": {
-          "title": "Tamaño de Fuente Personalizado",
-          "label": "Introduce un tamaño de fuente (en píxeles)",
-          "placeholder": "Usa un número entero entre 20px y 100px",
-          "invalid": "Por favor, introduce un tamaño de fuente entre 20px y 100px."
+        "font": {
+          "title": "Personalización de la fuente",
+          "style_label": "Selecciona el estilo de fuente",
+          "size_label": "Selecciona el tamaño de fuente"
         },
-        "custom_color": {
-          "title": "Color de Texto Personalizado",
-          "label": "Introduce un código de color (en hex)",
-          "placeholder": "Código de color hex (e.g. #FF0000)",
-          "invalid": "Por favor, proporciona un código hexadecimal valido (e.g. #FF0000)."
+        "color": {
+          "title": "Personalización del color",
+          "label": "Selecciona el color del texto"
         }
       }
-    },
-    "snowflake": {
-      "missing_text": "Por favor, proporciona un snowflake para visualizar.",
-      "invalid": "Por favor, proporciona un snowflake válido para visualizar.",
-      "not_found": "No he podido encontrar un snowflake con ese ID."
     },
     "stt": {
       "missing_api_key": "La clave de API de ElevenLabs no está configurada.",

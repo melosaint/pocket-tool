@@ -1,19 +1,5 @@
 {
   "commands": {
-    "avatar": {
-      "missing_avatar": "<@{userId}> doesn't have an avatar.",
-      "buttons": {
-        "global": "Download Avatar",
-        "server": "Download Server Avatar"
-      }
-    },
-    "banner": {
-      "missing_banner": "<@{userId}> doesn't have a banner.",
-      "buttons": {
-        "global": "Download Banner",
-        "server": "Download Server Banner"
-      }
-    },
     "credits": {
       "development": {
         "title": "-# **Development:**",
@@ -42,6 +28,7 @@
       },
       "user_installs": "> User Installs:",
       "servers": "> Servers:",
+      "command_usage": "Command Usage",
       "today_command_usage": "-# **Today's Command Usage:**",
       "today": "> Today:",
       "last_hour": "> Last Hour:",
@@ -95,15 +82,6 @@
       "members": "> Members:",
       "boosts": "> Boosts:"
     },
-    "lastfm": {
-      "missing_api_key": "The Last.fm API key is not set.",
-      "missing_track": "No track is currently being played.",
-      "spotify": {
-        "missing_credentials": "The Spotify credentials are not set.",
-        "track_not_found": "I couldn't find the track you're listening to."
-      },
-      "listening": "**{username}** is listening to **{track} **by **{artist} **"
-    },
     "role": {
       "role_info": "-# **Role Information:**",
       "id": "> ID:",
@@ -136,30 +114,6 @@
       "limit": "You have reached your daily TTS limit of {limit} messages. Try again {timestamp}.",
       "missing_text": "Please provide some text to convert to speech."
     },
-    "twitter": {
-      "missing_api_key": "The Tolgchu Twitter API key is not set.",
-      "tweet": {
-        "invalid_tweet": "Please provide a valid tweet URL or ID to view the tweet.",
-        "quoting": "-# *Quoting {tweet}, posted by {author}*",
-        "replying": "-# *Replying to {tweet}, posted by {author}*",
-        "author": "-# Tweeted by {verified} **{author}** ({username})",
-        "translated": "-# Translated tweets may be inaccurate or may not reflect the original content",
-        "poll_ended": "Poll Ended At:",
-        "poll_ends": "Poll Ends At:",
-        "votes": "Votes",
-        "tweeted": "-# Tweeted At:",
-        "views": "Views",
-        "button": {
-          "view": "View Tweet"
-        }
-      },
-      "profile": {
-        "posts": "Posts",
-        "joined": "-# Joined At:",
-        "following": "Following",
-        "followers": "Followers"
-      }
-    },
     "user": {
       "missing_user": "Please select a valid user to view information for.",
       "user_info": "-# **User Information:**",
@@ -186,50 +140,45 @@
       "forwarded": "Forwarded messages are currently unsupported.",
       "missing_text_or_sticker": "Please select a message containing text or stickers to quote.",
       "original": "Jump to original message!",
-      "editor": "Quote Editor\n-# Use the menus below to customize your quote or generate a random card",
       "filter": "You cannot interact with components from another user's command.",
-      "selects": {
-        "fonts": {
-          "placeholder": "Choose a Font"
+      "effects": {
+        "title": "Image Effects",
+        "flip": {
+          "name": "Flip",
+          "description": "Flips the quote image horizontally."
         },
-        "font_size": {
-          "placeholder": "Choose a Size",
-          "custom_label": "Custom Font Size",
-          "custom_selected_label": "Custom Text Size: {size}px",
-          "custom_description": "Enter a custom font size (in pixels)",
-          "custom_selected_description": "Currently selected custom size"
+        "flop": {
+          "name": "Flop",
+          "description": "Flips the quote image vertically."
         },
-        "color": {
-          "placeholder": "Choose a Color",
-          "custom_label": "Custom Text Color",
-          "custom_selected_label": "Custom Text Color: {color}",
-          "custom_description": "Enter a color code (in hex)",
-          "custom_selected_description": "Currently selected color"
+        "grayscale": {
+          "name": "Grayscale",
+          "description": "Converts the quote image to grayscale."
         },
-        "effects_placeholder": "Choose Some Effects!"
-      },
-      "button": {
-        "random_label": "Surprise Me!"
+        "blur": {
+          "name": "Blur",
+          "description": "Applies a Gaussian blur to the quote image."
+        },
+        "brightness": {
+          "name": "Brightness Boost",
+          "description": "Increases the brightness of the quote image."
+        },
+        "pixelate": {
+          "name": "Pixelate",
+          "description": "Applies a pixelated effect to the quote image."
+        }
       },
       "modals": {
-        "custom_font_size": {
-          "title": "Custom Font Size",
-          "label": "Enter a custom font size (in pixels)",
-          "placeholder": "Use a whole number between 20px and 100px",
-          "invalid": "Please provide a font size between 20px and 100px."
+        "font": {
+          "title": "Font Customization",
+          "style_label": "Select the font style",
+          "size_label": "Select the font size"
         },
-        "custom_color": {
-          "title": "Custom Text Color",
-          "label": "Enter a color code (in hex)",
-          "placeholder": "Use a hex color code (e.g. #FF0000)",
-          "invalid": "Please provide a valid hexadecimal color code (e.g. #FF0000)."
+        "color": {
+          "title": "Color Customization",
+          "label": "Select the text color"
         }
       }
-    },
-    "snowflake": {
-      "missing_text": "Please provide a snowflake to view.",
-      "invalid": "Please provide a valid snowflake to view.",
-      "not_found": "I couldn't find a snowflake with that ID."
     },
     "stt": {
       "missing_api_key": "The ElevenLabs API key is not set.",

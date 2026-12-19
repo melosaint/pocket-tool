@@ -123,7 +123,7 @@ createApplicationCommand({
                 media: {
                   url: member?.avatar
                     ? cdn(
-                        `guilds/${interaction.guild_id}/users/${user.id}/avatars/${member.avatar}`,
+                        `/guilds/${interaction.guild_id}/users/${user.id}/avatars/${member.avatar}`,
                         4096,
                         'webp',
                         true,

@@ -78,6 +78,7 @@ export enum Emoji {
   Flip = '<:flip:1543214106209681469>',
   Pixelate = '<:pixelate:1543214158731022357>',
   Flop = '<:flop:1548286809589415956>',
+  Color = '<:color:1583457813328568540>',
 }
 
 export const MESSAGE_BLOCK_REASONS = {

@@ -8,22 +8,22 @@
     "prettier": "prettier . --write"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.4",
-    "prettier": "^3.9.10",
-    "typescript": "^7.0.2"
+    "@types/bun": "^1.4.5",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
   },
   "dependencies": {
     "@discordjs/collection": "^2.1.1",
-    "@discordjs/core": "^2.6.0",
+    "@discordjs/core": "^2.7.0",
     "@discordjs/rest": "^2.6.3",
     "@discordjs/ws": "^2.0.4",
-    "@elevenlabs/elevenlabs-js": "^2.75.0",
-    "@napi-rs/canvas": "^1.1.0",
+    "@elevenlabs/elevenlabs-js": "^2.85.0",
+    "@napi-rs/canvas": "^1.2.1",
     "@tolga1452/toolbox.js": "^2.0.1",
     "chrono-node": "^2.10.3",
     "emoji-regex": "^11.0.0",
     "ogg-opus-decoder": "^1.7.5",
-    "redis": "^6.3.1",
-    "sharp": "^0.35.5"
+    "redis": "^6.4.0",
+    "sharp": "^0.35.6"
   }
 }

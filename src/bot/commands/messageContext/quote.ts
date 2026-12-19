@@ -1,3 +1,5 @@
+// eventually i might add more customization
+
 import {
   ApplicationCommandType,
   ApplicationIntegrationType,
@@ -5,21 +7,18 @@ import {
   ComponentType,
   InteractionContextType,
   MessageFlags,
-  TextInputStyle,
   type APIMessageComponentButtonInteraction,
   type APIMessageComponentSelectMenuInteraction,
   type APIModalSubmitInteraction,
-  type APIModalSubmitTextInputComponent,
-  type ModalSubmitLabelComponent,
 } from '@discordjs/core'
 import createApplicationCommand from '../../../builders/command'
 import { cdn, emoji, hyperlink } from '../../../utils/markdown'
-import type { ColorKey, EffectKey, FontKey, FontSizeKey } from '../../../utils/card'
+import { type ColorKey, type EffectKey, type FontKey, type FontSizeKey } from '../../../utils/card'
 import { Collection } from '@discordjs/collection'
 import { makeRequest } from '../../../utils/request'
 import { RequestMethod, ResponseType } from '../../../types/types'
 import { resolveQuoteContent, toComponentEmoji } from '../../../utils/utils'
-import { isHex, shuffle, type Hexadecimal } from '@tolga1452/toolbox.js'
+import { convertToHex, type Hexadecimal } from '@tolga1452/toolbox.js'
 import { t } from '../../../utils/localization'
 import { getInteractionCollectorDeadline } from '../../../builders/collector'
 
@@ -88,21 +87,7 @@ createApplicationCommand({
       return
     }
 
-    const { CARD_COLORS, CARD_EFFECTS, CARD_FONTS, FONT_SIZES, renderQuoteCard } = await import('../../../utils/card')
-
-    const randomizeSession = (session: Session): Session => {
-      const random = <T extends Record<string, unknown>>(obj: T): keyof T => {
-        const keys = Object.keys(obj) as (keyof T)[]
-        return keys[Math.floor(Math.random() * keys.length)]!
-      }
-
-      session.font = random(CARD_FONTS) as FontKey
-      session.fontSize = random(FONT_SIZES) as FontSizeKey
-      session.color = random(CARD_COLORS) as ColorKey
-      session.effects = shuffle(Object.keys(CARD_EFFECTS) as EffectKey[]).slice(0, Math.floor(Math.random() * 4))
-
-      return session
-    }
+    const { CARD_FONTS, FONT_SIZES, renderQuoteCard, resolveColorPickerValue } = await import('../../../utils/card')
 
     const avatar = await makeRequest(
       message.author.avatar
@@ -161,28 +146,7 @@ createApplicationCommand({
             items: [
               {
                 media: {
-                  url: `attachment://quote.${session.effects.includes('gif') ? 'gif' : 'png'}`,
-                },
-              },
-            ],
-          },
-          {
-            type: ComponentType.Container,
-            components: [
-              {
-                type: ComponentType.Section,
-                components: [
-                  {
-                    type: ComponentType.TextDisplay,
-                    content: `### ${emoji('Quote')} ${t(l, 'commands.quote.editor')}`,
-                  },
-                ],
-                accessory: {
-                  type: ComponentType.Button,
-                  custom_id: 'random',
-                  label: t(l, 'commands.quote.button.random_label'),
-                  emoji: toComponentEmoji('Spark'),
-                  style: ButtonStyle.Secondary,
+                  url: `attachment://quote.gif`,
                 },
               },
             ],
@@ -191,118 +155,81 @@ createApplicationCommand({
             type: ComponentType.ActionRow,
             components: [
               {
-                type: ComponentType.StringSelect,
-                custom_id: 'quote-font',
-                placeholder: t(l, 'commands.quote.selects.font.placeholder'),
-                options: Object.entries(CARD_FONTS).map(([value, item]) => ({
-                  emoji: toComponentEmoji(item.emoji),
-                  label: item.label,
-                  description: item.description,
-                  value,
-                  default: value === session.font,
-                })),
+                type: ComponentType.Button,
+                custom_id: 'font',
+                emoji: toComponentEmoji('MPlusRounded'),
+                style: ButtonStyle.Secondary,
               },
-            ],
-          },
-          {
-            type: ComponentType.ActionRow,
-            components: [
               {
-                type: ComponentType.StringSelect,
-                custom_id: 'quote-size',
-                placeholder: t(l, 'commands.quote.selects.font_size.placeholder'),
-                options: [
-                  ...Object.entries(FONT_SIZES).map(([value, item]) => ({
-                    ...(value === session.fontSize ? { emoji: toComponentEmoji('Selected') } : {}),
-                    label: item.label,
-                    description: item.description,
-                    value,
-                    default: value === session.fontSize,
-                  })),
+                type: ComponentType.Button,
+                custom_id: 'color',
+                emoji: toComponentEmoji('Color'),
+                style: ButtonStyle.Secondary,
+              },
+              {
+                type: ComponentType.Button,
+                custom_id: 'layout',
+                emoji: toComponentEmoji('Auto'),
+                style: ButtonStyle.Secondary,
+              },
+              {
+                type: ComponentType.OverflowMenu,
+                groups: [
                   {
-                    emoji: toComponentEmoji('CustomFontSize'),
-                    label: t(l, 'commands.quote.selects.font_size.custom_label'),
-                    description: t(l, 'commands.quote.selects.font_size.custom_description'),
-                    value: 'custom',
+                    label: t(l, 'commands.quote.effects.title'),
+                    components: [
+                      {
+                        type: ComponentType.MenuActionItem,
+                        custom_id: 'flip',
+                        emoji: toComponentEmoji('Flip'),
+                        label: t(l, 'commands.quote.effects.flip.name'),
+                        description: t(l, 'commands.quote.effects.flip.description'),
+                      },
+                      {
+                        type: ComponentType.MenuActionItem,
+                        custom_id: 'flop',
+                        emoji: toComponentEmoji('Flop'),
+                        label: t(l, 'commands.quote.effects.flop.name'),
+                        description: t(l, 'commands.quote.effects.flop.description'),
+                      },
+                      {
+                        type: ComponentType.MenuActionItem,
+                        custom_id: 'grayscale',
+                        emoji: toComponentEmoji('Grayscale'),
+                        label: t(l, 'commands.quote.effects.grayscale.name'),
+                        description: t(l, 'commands.quote.effects.grayscale.description'),
+                      },
+                      {
+                        type: ComponentType.MenuActionItem,
+                        custom_id: 'blur',
+                        emoji: toComponentEmoji('Blur'),
+                        label: t(l, 'commands.quote.effects.blur.name'),
+                        description: t(l, 'commands.quote.effects.blur.description'),
+                      },
+                      {
+                        type: ComponentType.MenuActionItem,
+                        custom_id: 'brightness',
+                        emoji: toComponentEmoji('BrightnessBoost'),
+                        label: t(l, 'commands.quote.effects.brightness.name'),
+                        description: t(l, 'commands.quote.effects.brightness.description'),
+                      },
+                      {
+                        type: ComponentType.MenuActionItem,
+                        custom_id: 'pixelate',
+                        emoji: toComponentEmoji('Pixelate'),
+                        label: t(l, 'commands.quote.effects.pixelate.name'),
+                        description: t(l, 'commands.quote.effects.pixelate.description'),
+                      },
+                    ],
                   },
-                  ...(!(session.fontSize in FONT_SIZES)
-                    ? [
-                        {
-                          emoji: toComponentEmoji('Selected'),
-                          label: t(l, 'commands.quote.selects.font_size.custom_selected_label', {
-                            size: session.fontSize,
-                          }),
-                          description: t(l, 'commands.quote.selects.font_size.custom_selected_description'),
-                          value: String(session.fontSize),
-                          default: true,
-                        },
-                      ]
-                    : []),
                 ],
-              },
-            ],
-          },
-          {
-            type: ComponentType.ActionRow,
-            components: [
-              {
-                type: ComponentType.StringSelect,
-                custom_id: 'quote-color',
-                placeholder: t(l, 'commands.quote.selects.color.placeholder'),
-                options: [
-                  ...Object.entries(CARD_COLORS).map(([value, item]) => ({
-                    emoji: toComponentEmoji(item.emoji),
-                    label: item.label,
-                    description: item.description,
-                    value,
-                    default: value === session.color,
-                  })),
-                  {
-                    emoji: toComponentEmoji('CustomColor'),
-                    label: t(l, 'commands.quote.selects.custom_color_label'),
-                    description: t(l, 'commands.quote.selects.color.custom_selected_description'),
-                    value: 'custom',
-                  },
-                  ...(!(session.color in CARD_COLORS)
-                    ? [
-                        {
-                          emoji: toComponentEmoji('Selected'),
-                          label: t(l, 'commands.quote.selects.color.custom_selected_label', {
-                            color: session.color,
-                          }),
-                          description: t(l, 'commands.quote.selects.color.custom_selected_description'),
-                          value: session.color,
-                          default: true,
-                        },
-                      ]
-                    : []),
-                ],
-              },
-            ],
-          },
-          {
-            type: ComponentType.ActionRow,
-            components: [
-              {
-                type: ComponentType.StringSelect,
-                custom_id: 'quote-effects',
-                placeholder: t(l, 'commands.quote.selects.effects_placeholder'),
-                min_values: 0,
-                max_values: Object.keys(CARD_EFFECTS).length,
-                options: Object.entries(CARD_EFFECTS).map(([value, item]) => ({
-                  emoji: toComponentEmoji(item.emoji),
-                  label: item.label,
-                  description: item.description,
-                  value,
-                  default: session.effects.includes(value as EffectKey),
-                })),
               },
             ],
           },
         ],
         files: [
           {
-            name: `quote.${session.effects.includes('gif') ? 'gif' : 'png'}`,
+            name: `quote.gif`,
             data: card,
           },
         ],
@@ -311,7 +238,7 @@ createApplicationCommand({
     )
 
     const collector = client.api.interactions.createCollector<
-      APIMessageComponentSelectMenuInteraction | APIMessageComponentButtonInteraction | APIModalSubmitInteraction
+      APIMessageComponentButtonInteraction | APIModalSubmitInteraction | APIMessageComponentSelectMenuInteraction
     >({
       key: 'quote',
       filter: async i => {
@@ -334,1426 +261,17 @@ createApplicationCommand({
 
     collector.on('collect', async i => {
       switch (i.data.custom_id) {
-        case 'quote-font': {
-          await client.api.interactions.deferMessageUpdate(i.id, i.token)
-
-          const font =
-            (i as APIMessageComponentSelectMenuInteraction).data.component_type === ComponentType.StringSelect &&
-            (i as APIMessageComponentSelectMenuInteraction).data.values[0]
-
-          session.font = font as FontKey
-
-          card = await renderQuoteCard({
-            avatar: session.avatar,
-            quote: session.content,
-            emojis: session.emojis,
-            stickers: session.stickers,
-            credit: message.author.global_name ?? message.author.username,
-            mention: `@${message.author.username}`,
-            font: session.font,
-            fontSize: session.fontSize,
-            color: session.color,
-            effects: session.effects,
-          })
-
-          await client.api.interactions.respond(i.application_id, i.id, i.token, {
+        case 'font': {
+          await client.api.interactions.createModal(i.id, i.token, {
+            title: t(l, 'commands.quote.modals.font.title'),
+            custom_id: 'font_modal',
             components: [
               {
-                type: ComponentType.TextDisplay,
-                content: `-# ${hyperlink(`https://discord.com/channels/${interaction.guild_id ?? '@me'}/${message.channel_id}/${message.id}`, t(l, 'commands.quote.original'))}`,
-              },
-              {
-                type: ComponentType.MediaGallery,
-                items: [
-                  {
-                    media: {
-                      url: `attachment://quote.${session.effects.includes('gif') ? 'gif' : 'png'}`,
-                    },
-                  },
-                ],
-              },
-              {
-                type: ComponentType.Container,
-                components: [
-                  {
-                    type: ComponentType.Section,
-                    components: [
-                      {
-                        type: ComponentType.TextDisplay,
-                        content: `## ${emoji('Quote')} ${t(l, 'commands.quote.editor')}`,
-                      },
-                    ],
-                    accessory: {
-                      type: ComponentType.Button,
-                      custom_id: 'random',
-                      label: t(l, 'commands.quote.button.random_label'),
-                      emoji: toComponentEmoji('Spark'),
-                      style: ButtonStyle.Secondary,
-                    },
-                  },
-                ],
-              },
-              {
-                type: ComponentType.ActionRow,
-                components: [
-                  {
-                    type: ComponentType.StringSelect,
-                    custom_id: 'quote-font',
-                    placeholder: t(l, 'commands.quote.selects.font.placeholder'),
-                    options: Object.entries(CARD_FONTS).map(([value, item]) => ({
-                      emoji: toComponentEmoji(item.emoji),
-                      label: item.label,
-                      description: item.description,
-                      value,
-                      default: value === session.font,
-                    })),
-                  },
-                ],
-              },
-              {
-                type: ComponentType.ActionRow,
-                components: [
-                  {
-                    type: ComponentType.StringSelect,
-                    custom_id: 'quote-size',
-                    placeholder: t(l, 'commands.quote.selects.font_size.placeholder'),
-                    options: [
-                      ...Object.entries(FONT_SIZES).map(([value, item]) => ({
-                        ...(value === session.fontSize ? { emoji: toComponentEmoji('Selected') } : {}),
-                        label: item.label,
-                        description: item.description,
-                        value,
-                        default: value === session.fontSize,
-                      })),
-                      {
-                        emoji: toComponentEmoji('CustomFontSize'),
-                        label: t(l, 'commands.quote.selects.font_size.custom_label'),
-                        description: t(l, 'commands.quote.selects.font_size.custom_description'),
-                        value: 'custom',
-                      },
-                      ...(!(session.fontSize in FONT_SIZES)
-                        ? [
-                            {
-                              emoji: toComponentEmoji('Selected'),
-                              label: t(l, 'commands.quote.selects.font_size.custom_selected_label', {
-                                size: session.fontSize,
-                              }),
-                              description: t(l, 'commands.quote.selects.font_size.custom_selected_description'),
-                              value: String(session.fontSize),
-                              default: true,
-                            },
-                          ]
-                        : []),
-                    ],
-                  },
-                ],
-              },
-              {
-                type: ComponentType.ActionRow,
-                components: [
-                  {
-                    type: ComponentType.StringSelect,
-                    custom_id: 'quote-color',
-                    placeholder: t(l, 'commands.quote.selects.color.placeholder'),
-                    options: [
-                      ...Object.entries(CARD_COLORS).map(([value, item]) => ({
-                        emoji: toComponentEmoji(item.emoji),
-                        label: item.label,
-                        description: item.description,
-                        value,
-                        default: value === session.color,
-                      })),
-                      {
-                        emoji: toComponentEmoji('CustomColor'),
-                        label: t(l, 'commands.quote.selects.custom_color_label'),
-                        description: t(l, 'commands.quote.selects.color.custom_selected_description'),
-                        value: 'custom',
-                      },
-                      ...(!(session.color in CARD_COLORS)
-                        ? [
-                            {
-                              emoji: toComponentEmoji('Selected'),
-                              label: t(l, 'commands.quote.selects.color.custom_selected_label', {
-                                color: session.color,
-                              }),
-                              description: t(l, 'commands.quote.selects.color.custom_selected_description'),
-                              value: session.color,
-                              default: true,
-                            },
-                          ]
-                        : []),
-                    ],
-                  },
-                ],
-              },
-              {
-                type: ComponentType.ActionRow,
-                components: [
-                  {
-                    type: ComponentType.StringSelect,
-                    custom_id: 'quote-effects',
-                    placeholder: t(l, 'commands.quote.selects.effects_placeholder'),
-                    min_values: 0,
-                    max_values: Object.keys(CARD_EFFECTS).length,
-                    options: Object.entries(CARD_EFFECTS).map(([value, item]) => ({
-                      emoji: toComponentEmoji(item.emoji),
-                      label: item.label,
-                      description: item.description,
-                      value,
-                      default: session.effects.includes(value as EffectKey),
-                    })),
-                  },
-                ],
-              },
-            ],
-            files: [
-              {
-                name: `quote.${session.effects.includes('gif') ? 'gif' : 'png'}`,
-                data: card,
-              },
-            ],
-            flags: MessageFlags.IsComponentsV2,
-          })
-
-          break
-        }
-        case 'quote-size': {
-          const size =
-            (i as APIMessageComponentSelectMenuInteraction).data.component_type === ComponentType.StringSelect &&
-            (i as APIMessageComponentSelectMenuInteraction).data.values[0]
-
-          if (size === 'custom') {
-            await client.api.interactions.createModal(i.id, i.token, {
-              title: t(l, 'commands.quote.modals.custom_size.title'),
-              custom_id: 'custom-font-size',
-              components: [
-                {
-                  type: ComponentType.Label,
-                  label: t(l, 'commands.quote.modals.custom_size.label'),
-                  component: {
-                    type: ComponentType.TextInput,
-                    custom_id: 'custom-font-size-input',
-                    placeholder: t(l, 'commands.quote.modals.custom_size.placeholder'),
-                    style: TextInputStyle.Short,
-                    required: true,
-                  },
-                },
-              ],
-            })
-          } else {
-            await client.api.interactions.deferMessageUpdate(i.id, i.token)
-
-            session.fontSize = size as FontSizeKey
-
-            card = await renderQuoteCard({
-              avatar: session.avatar,
-              quote: session.content,
-              emojis: session.emojis,
-              stickers: session.stickers,
-              credit: message.author.global_name ?? message.author.username,
-              mention: `@${message.author.username}`,
-              font: session.font,
-              fontSize: session.fontSize,
-              color: session.color,
-              effects: session.effects,
-            })
-
-            await client.api.interactions.respond(i.application_id, i.id, i.token, {
-              components: [
-                {
-                  type: ComponentType.TextDisplay,
-                  content: `-# ${hyperlink(`https://discord.com/channels/${interaction.guild_id ?? '@me'}/${message.channel_id}/${message.id}`, t(l, 'commands.quote.original'))}`,
-                },
-                {
-                  type: ComponentType.MediaGallery,
-                  items: [
-                    {
-                      media: {
-                        url: `attachment://quote.${session.effects.includes('gif') ? 'gif' : 'png'}`,
-                      },
-                    },
-                  ],
-                },
-                {
-                  type: ComponentType.Container,
-                  components: [
-                    {
-                      type: ComponentType.Section,
-                      components: [
-                        {
-                          type: ComponentType.TextDisplay,
-                          content: `${emoji('Quote')} ${t(l, 'commands.quote.editor')}`,
-                        },
-                      ],
-                      accessory: {
-                        type: ComponentType.Button,
-                        custom_id: 'random',
-                        label: t(l, 'commands.quote.button.random_label'),
-                        emoji: toComponentEmoji('Spark'),
-                        style: ButtonStyle.Secondary,
-                      },
-                    },
-                  ],
-                },
-                {
-                  type: ComponentType.ActionRow,
-                  components: [
-                    {
-                      type: ComponentType.StringSelect,
-                      custom_id: 'quote-font',
-                      placeholder: t(l, 'commands.quote.selects.font.placeholder'),
-                      options: Object.entries(CARD_FONTS).map(([value, item]) => ({
-                        emoji: toComponentEmoji(item.emoji),
-                        label: item.label,
-                        description: item.description,
-                        value,
-                        default: value === session.font,
-                      })),
-                    },
-                  ],
-                },
-                {
-                  type: ComponentType.ActionRow,
-                  components: [
-                    {
-                      type: ComponentType.StringSelect,
-                      custom_id: 'quote-size',
-                      placeholder: t(l, 'commands.quote.selects.font_size.placeholder'),
-                      options: [
-                        ...Object.entries(FONT_SIZES).map(([value, item]) => ({
-                          ...(value === session.fontSize ? { emoji: toComponentEmoji('Selected') } : {}),
-                          label: item.label,
-                          description: item.description,
-                          value,
-                          default: value === session.fontSize,
-                        })),
-                        {
-                          emoji: toComponentEmoji('CustomFontSize'),
-                          label: t(l, 'commands.quote.selects.font_size.custom_label'),
-                          description: t(l, 'commands.quote.selects.font_size.custom_description'),
-                          value: 'custom',
-                        },
-                        ...(!(session.fontSize in FONT_SIZES)
-                          ? [
-                              {
-                                emoji: toComponentEmoji('Selected'),
-                                label: t(l, 'commands.quote.selects.font_size.custom_selected_label', {
-                                  size: session.fontSize,
-                                }),
-                                description: t(l, 'commands.quote.selects.font_size.custom_selected_description'),
-                                value: String(session.fontSize),
-                                default: true,
-                              },
-                            ]
-                          : []),
-                      ],
-                    },
-                  ],
-                },
-                {
-                  type: ComponentType.ActionRow,
-                  components: [
-                    {
-                      type: ComponentType.StringSelect,
-                      custom_id: 'quote-color',
-                      placeholder: t(l, 'commands.quote.selects.color.placeholder'),
-                      options: [
-                        ...Object.entries(CARD_COLORS).map(([value, item]) => ({
-                          emoji: toComponentEmoji(item.emoji),
-                          label: item.label,
-                          description: item.description,
-                          value,
-                          default: value === session.color,
-                        })),
-                        {
-                          emoji: toComponentEmoji('CustomColor'),
-                          label: t(l, 'commands.quote.selects.custom_color_label'),
-                          description: t(l, 'commands.quote.selects.color.custom_selected_description'),
-                          value: 'custom',
-                        },
-                        ...(!(session.color in CARD_COLORS)
-                          ? [
-                              {
-                                emoji: toComponentEmoji('Selected'),
-                                label: t(l, 'commands.quote.selects.color.custom_selected_label', {
-                                  color: session.color,
-                                }),
-                                description: t(l, 'commands.quote.selects.color.custom_selected_description'),
-                                value: session.color,
-                                default: true,
-                              },
-                            ]
-                          : []),
-                      ],
-                    },
-                  ],
-                },
-                {
-                  type: ComponentType.ActionRow,
-                  components: [
-                    {
-                      type: ComponentType.StringSelect,
-                      custom_id: 'quote-effects',
-                      placeholder: t(l, 'commands.quote.selects.effects_placeholder'),
-                      min_values: 0,
-                      max_values: Object.keys(CARD_EFFECTS).length,
-                      options: Object.entries(CARD_EFFECTS).map(([value, item]) => ({
-                        emoji: toComponentEmoji(item.emoji),
-                        label: item.label,
-                        description: item.description,
-                        value,
-                        default: session.effects.includes(value as EffectKey),
-                      })),
-                    },
-                  ],
-                },
-              ],
-              files: [
-                {
-                  name: `quote.${session.effects.includes('gif') ? 'gif' : 'png'}`,
-                  data: card,
-                },
-              ],
-              flags: MessageFlags.IsComponentsV2,
-            })
-          }
-
-          break
-        }
-        case 'quote-color': {
-          const color =
-            (i as APIMessageComponentSelectMenuInteraction).data.component_type === ComponentType.StringSelect &&
-            (i as APIMessageComponentSelectMenuInteraction).data.values[0]
-
-          if (color === 'custom') {
-            await client.api.interactions.createModal(i.id, i.token, {
-              title: t(l, 'commands.quote.modals.custom_color.title'),
-              custom_id: 'custom-color',
-              components: [
-                {
-                  type: ComponentType.Label,
-                  label: t(l, 'commands.quote.modals.custom_color.label'),
-                  component: {
-                    type: ComponentType.TextInput,
-                    custom_id: 'custom-color-input',
-                    placeholder: t(l, 'commands.quote.modals.custom_color.placeholder'),
-                    style: TextInputStyle.Short,
-                    required: true,
-                    min_length: 1,
-                    max_length: 7,
-                  },
-                },
-              ],
-            })
-          } else {
-            await client.api.interactions.deferMessageUpdate(i.id, i.token)
-
-            session.color = color as ColorKey
-
-            card = await renderQuoteCard({
-              avatar: session.avatar,
-              quote: session.content,
-              emojis: session.emojis,
-              stickers: session.stickers,
-              credit: message.author.global_name ?? message.author.username,
-              mention: `@${message.author.username}`,
-              font: session.font,
-              fontSize: session.fontSize,
-              color: session.color,
-              effects: session.effects,
-            })
-
-            await client.api.interactions.respond(i.application_id, i.id, i.token, {
-              components: [
-                {
-                  type: ComponentType.TextDisplay,
-                  content: `-# ${hyperlink(`https://discord.com/channels/${interaction.guild_id ?? '@me'}/${message.channel_id}/${message.id}`, t(l, 'commands.quote.original'))}`,
-                },
-                {
-                  type: ComponentType.MediaGallery,
-                  items: [
-                    {
-                      media: {
-                        url: `attachment://quote.${session.effects.includes('gif') ? 'gif' : 'png'}`,
-                      },
-                    },
-                  ],
-                },
-                {
-                  type: ComponentType.Container,
-                  components: [
-                    {
-                      type: ComponentType.Section,
-                      components: [
-                        {
-                          type: ComponentType.TextDisplay,
-                          content: `${emoji('Quote')} ${t(l, 'commands.quote.editor')}`,
-                        },
-                      ],
-                      accessory: {
-                        type: ComponentType.Button,
-                        custom_id: 'random',
-                        label: t(l, 'commands.quote.button.random_label'),
-                        emoji: toComponentEmoji('Spark'),
-                        style: ButtonStyle.Secondary,
-                      },
-                    },
-                  ],
-                },
-                {
-                  type: ComponentType.ActionRow,
-                  components: [
-                    {
-                      type: ComponentType.StringSelect,
-                      custom_id: 'quote-font',
-                      placeholder: t(l, 'commands.quote.selects.font.placeholder'),
-                      options: Object.entries(CARD_FONTS).map(([value, item]) => ({
-                        emoji: toComponentEmoji(item.emoji),
-                        label: item.label,
-                        description: item.description,
-                        value,
-                        default: value === session.font,
-                      })),
-                    },
-                  ],
-                },
-                {
-                  type: ComponentType.ActionRow,
-                  components: [
-                    {
-                      type: ComponentType.StringSelect,
-                      custom_id: 'quote-size',
-                      placeholder: t(l, 'commands.quote.selects.font_size.placeholder'),
-                      options: [
-                        ...Object.entries(FONT_SIZES).map(([value, item]) => ({
-                          ...(value === session.fontSize ? { emoji: toComponentEmoji('Selected') } : {}),
-                          label: item.label,
-                          description: item.description,
-                          value,
-                          default: value === session.fontSize,
-                        })),
-                        {
-                          emoji: toComponentEmoji('CustomFontSize'),
-                          label: t(l, 'commands.quote.selects.font_size.custom_label'),
-                          description: t(l, 'commands.quote.selects.font_size.custom_description'),
-                          value: 'custom',
-                        },
-                        ...(!(session.fontSize in FONT_SIZES)
-                          ? [
-                              {
-                                emoji: toComponentEmoji('Selected'),
-                                label: t(l, 'commands.quote.selects.font_size.custom_selected_label', {
-                                  size: session.fontSize,
-                                }),
-                                description: t(l, 'commands.quote.selects.font_size.custom_selected_description'),
-                                value: String(session.fontSize),
-                                default: true,
-                              },
-                            ]
-                          : []),
-                      ],
-                    },
-                  ],
-                },
-                {
-                  type: ComponentType.ActionRow,
-                  components: [
-                    {
-                      type: ComponentType.StringSelect,
-                      custom_id: 'quote-color',
-                      placeholder: t(l, 'commands.quote.selects.color.placeholder'),
-                      options: [
-                        ...Object.entries(CARD_COLORS).map(([value, item]) => ({
-                          emoji: toComponentEmoji(item.emoji),
-                          label: item.label,
-                          description: item.description,
-                          value,
-                          default: value === session.color,
-                        })),
-                        {
-                          emoji: toComponentEmoji('CustomColor'),
-                          label: t(l, 'commands.quote.selects.custom_color_label'),
-                          description: t(l, 'commands.quote.selects.color.custom_selected_description'),
-                          value: 'custom',
-                        },
-                        ...(!(session.color in CARD_COLORS)
-                          ? [
-                              {
-                                emoji: toComponentEmoji('Selected'),
-                                label: t(l, 'commands.quote.selects.color.custom_selected_label', {
-                                  color: session.color,
-                                }),
-                                description: t(l, 'commands.quote.selects.color.custom_selected_description'),
-                                value: session.color,
-                                default: true,
-                              },
-                            ]
-                          : []),
-                      ],
-                    },
-                  ],
-                },
-                {
-                  type: ComponentType.ActionRow,
-                  components: [
-                    {
-                      type: ComponentType.StringSelect,
-                      custom_id: 'quote-effects',
-                      placeholder: t(l, 'commands.quote.selects.effects_placeholder'),
-                      min_values: 0,
-                      max_values: Object.keys(CARD_EFFECTS).length,
-                      options: Object.entries(CARD_EFFECTS).map(([value, item]) => ({
-                        emoji: toComponentEmoji(item.emoji),
-                        label: item.label,
-                        description: item.description,
-                        value,
-                        default: session.effects.includes(value as EffectKey),
-                      })),
-                    },
-                  ],
-                },
-              ],
-              files: [
-                {
-                  name: `quote.${session.effects.includes('gif') ? 'gif' : 'png'}`,
-                  data: card,
-                },
-              ],
-              flags: MessageFlags.IsComponentsV2,
-            })
-          }
-
-          break
-        }
-        case 'quote-effects': {
-          await client.api.interactions.deferMessageUpdate(i.id, i.token)
-
-          const effects =
-            (i as APIMessageComponentSelectMenuInteraction).data.component_type === ComponentType.StringSelect &&
-            (i as APIMessageComponentSelectMenuInteraction).data.values
-
-          session.effects = effects as EffectKey[]
-
-          card = await renderQuoteCard({
-            avatar: session.avatar,
-            quote: session.content,
-            emojis: session.emojis,
-            stickers: session.stickers,
-            credit: message.author.global_name ?? message.author.username,
-            mention: `@${message.author.username}`,
-            font: session.font,
-            fontSize: session.fontSize,
-            color: session.color,
-            effects: session.effects,
-          })
-
-          await client.api.interactions.respond(i.application_id, i.id, i.token, {
-            components: [
-              {
-                type: ComponentType.TextDisplay,
-                content: `-# ${hyperlink(`https://discord.com/channels/${interaction.guild_id ?? '@me'}/${message.channel_id}/${message.id}`, t(l, 'commands.quote.original'))}`,
-              },
-              {
-                type: ComponentType.MediaGallery,
-                items: [
-                  {
-                    media: {
-                      url: `attachment://quote.${session.effects.includes('gif') ? 'gif' : 'png'}`,
-                    },
-                  },
-                ],
-              },
-              {
-                type: ComponentType.Container,
-                components: [
-                  {
-                    type: ComponentType.Section,
-                    components: [
-                      {
-                        type: ComponentType.TextDisplay,
-                        content: `## ${emoji('Quote')} ${t(l, 'commands.quote.editor')}`,
-                      },
-                    ],
-                    accessory: {
-                      type: ComponentType.Button,
-                      custom_id: 'random',
-                      label: t(l, 'commands.quote.button.random_label'),
-                      emoji: toComponentEmoji('Spark'),
-                      style: ButtonStyle.Secondary,
-                    },
-                  },
-                ],
-              },
-              {
-                type: ComponentType.ActionRow,
-                components: [
-                  {
-                    type: ComponentType.StringSelect,
-                    custom_id: 'quote-font',
-                    placeholder: t(l, 'commands.quote.selects.font.placeholder'),
-                    options: Object.entries(CARD_FONTS).map(([value, item]) => ({
-                      emoji: toComponentEmoji(item.emoji),
-                      label: item.label,
-                      description: item.description,
-                      value,
-                      default: value === session.font,
-                    })),
-                  },
-                ],
-              },
-              {
-                type: ComponentType.ActionRow,
-                components: [
-                  {
-                    type: ComponentType.StringSelect,
-                    custom_id: 'quote-size',
-                    placeholder: t(l, 'commands.quote.selects.font_size.placeholder'),
-                    options: [
-                      ...Object.entries(FONT_SIZES).map(([value, item]) => ({
-                        ...(value === session.fontSize ? { emoji: toComponentEmoji('Selected') } : {}),
-                        label: item.label,
-                        description: item.description,
-                        value,
-                        default: value === session.fontSize,
-                      })),
-                      {
-                        emoji: toComponentEmoji('CustomFontSize'),
-                        label: t(l, 'commands.quote.selects.font_size.custom_label'),
-                        description: t(l, 'commands.quote.selects.font_size.custom_description'),
-                        value: 'custom',
-                      },
-                      ...(!(session.fontSize in FONT_SIZES)
-                        ? [
-                            {
-                              emoji: toComponentEmoji('Selected'),
-                              label: t(l, 'commands.quote.selects.font_size.custom_selected_label', {
-                                size: session.fontSize,
-                              }),
-                              description: t(l, 'commands.quote.selects.font_size.custom_selected_description'),
-                              value: String(session.fontSize),
-                              default: true,
-                            },
-                          ]
-                        : []),
-                    ],
-                  },
-                ],
-              },
-              {
-                type: ComponentType.ActionRow,
-                components: [
-                  {
-                    type: ComponentType.StringSelect,
-                    custom_id: 'quote-color',
-                    placeholder: t(l, 'commands.quote.selects.color.placeholder'),
-                    options: [
-                      ...Object.entries(CARD_COLORS).map(([value, item]) => ({
-                        emoji: toComponentEmoji(item.emoji),
-                        label: item.label,
-                        description: item.description,
-                        value,
-                        default: value === session.color,
-                      })),
-                      {
-                        emoji: toComponentEmoji('CustomColor'),
-                        label: t(l, 'commands.quote.selects.custom_color_label'),
-                        description: t(l, 'commands.quote.selects.color.custom_selected_description'),
-                        value: 'custom',
-                      },
-                      ...(!(session.color in CARD_COLORS)
-                        ? [
-                            {
-                              emoji: toComponentEmoji('Selected'),
-                              label: t(l, 'commands.quote.selects.color.custom_selected_label', {
-                                color: session.color,
-                              }),
-                              description: t(l, 'commands.quote.selects.color.custom_selected_description'),
-                              value: session.color,
-                              default: true,
-                            },
-                          ]
-                        : []),
-                    ],
-                  },
-                ],
-              },
-              {
-                type: ComponentType.ActionRow,
-                components: [
-                  {
-                    type: ComponentType.StringSelect,
-                    custom_id: 'quote-effects',
-                    placeholder: t(l, 'commands.quote.selects.effects_placeholder'),
-                    min_values: 0,
-                    max_values: Object.keys(CARD_EFFECTS).length,
-                    options: Object.entries(CARD_EFFECTS).map(([value, item]) => ({
-                      emoji: toComponentEmoji(item.emoji),
-                      label: item.label,
-                      description: item.description,
-                      value,
-                      default: session.effects.includes(value as EffectKey),
-                    })),
-                  },
-                ],
-              },
-            ],
-            files: [
-              {
-                name: `quote.${session.effects.includes('gif') ? 'gif' : 'png'}`,
-                data: card,
-              },
-            ],
-            flags: MessageFlags.IsComponentsV2,
-          })
-
-          break
-        }
-        case 'random': {
-          await client.api.interactions.deferMessageUpdate(i.id, i.token)
-
-          Object.assign(session, randomizeSession(session))
-
-          card = await renderQuoteCard({
-            avatar: session.avatar,
-            quote: session.content,
-            emojis: session.emojis,
-            stickers: session.stickers,
-            credit: message.author.global_name ?? message.author.username,
-            mention: `@${message.author.username}`,
-            font: session.font,
-            fontSize: session.fontSize,
-            color: session.color,
-            effects: session.effects,
-          })
-
-          await client.api.interactions.respond(i.application_id, i.id, i.token, {
-            components: [
-              {
-                type: ComponentType.TextDisplay,
-                content: `-# ${hyperlink(`https://discord.com/channels/${interaction.guild_id ?? '@me'}/${message.channel_id}/${message.id}`, t(l, 'commands.quote.original'))}`,
-              },
-              {
-                type: ComponentType.MediaGallery,
-                items: [
-                  {
-                    media: {
-                      url: `attachment://quote.${session.effects.includes('gif') ? 'gif' : 'png'}`,
-                    },
-                  },
-                ],
-              },
-              {
-                type: ComponentType.Container,
-                components: [
-                  {
-                    type: ComponentType.Section,
-                    components: [
-                      {
-                        type: ComponentType.TextDisplay,
-                        content: `## ${emoji('Quote')} ${t(l, 'commands.quote.editor')}`,
-                      },
-                    ],
-                    accessory: {
-                      type: ComponentType.Button,
-                      custom_id: 'random',
-                      label: t(l, 'commands.quote.button.random_label'),
-                      emoji: toComponentEmoji('Spark'),
-                      style: ButtonStyle.Secondary,
-                    },
-                  },
-                ],
-              },
-              {
-                type: ComponentType.ActionRow,
-                components: [
-                  {
-                    type: ComponentType.StringSelect,
-                    custom_id: 'quote-font',
-                    placeholder: t(l, 'commands.quote.selects.font.placeholder'),
-                    options: Object.entries(CARD_FONTS).map(([value, item]) => ({
-                      emoji: toComponentEmoji(item.emoji),
-                      label: item.label,
-                      description: item.description,
-                      value,
-                      default: value === session.font,
-                    })),
-                  },
-                ],
-              },
-              {
-                type: ComponentType.ActionRow,
-                components: [
-                  {
-                    type: ComponentType.StringSelect,
-                    custom_id: 'quote-size',
-                    placeholder: t(l, 'commands.quote.selects.font_size.placeholder'),
-                    options: [
-                      ...Object.entries(FONT_SIZES).map(([value, item]) => ({
-                        ...(value === session.fontSize ? { emoji: toComponentEmoji('Selected') } : {}),
-                        label: item.label,
-                        description: item.description,
-                        value,
-                        default: value === session.fontSize,
-                      })),
-                      {
-                        emoji: toComponentEmoji('CustomFontSize'),
-                        label: t(l, 'commands.quote.selects.font_size.custom_label'),
-                        description: t(l, 'commands.quote.selects.font_size.custom_description'),
-                        value: 'custom',
-                      },
-                      ...(!(session.fontSize in FONT_SIZES)
-                        ? [
-                            {
-                              emoji: toComponentEmoji('Selected'),
-                              label: t(l, 'commands.quote.selects.font_size.custom_selected_label', {
-                                size: session.fontSize,
-                              }),
-                              description: t(l, 'commands.quote.selects.font_size.custom_selected_description'),
-                              value: String(session.fontSize),
-                              default: true,
-                            },
-                          ]
-                        : []),
-                    ],
-                  },
-                ],
-              },
-              {
-                type: ComponentType.ActionRow,
-                components: [
-                  {
-                    type: ComponentType.StringSelect,
-                    custom_id: 'quote-color',
-                    placeholder: t(l, 'commands.quote.selects.color.placeholder'),
-                    options: [
-                      ...Object.entries(CARD_COLORS).map(([value, item]) => ({
-                        emoji: toComponentEmoji(item.emoji),
-                        label: item.label,
-                        description: item.description,
-                        value,
-                        default: value === session.color,
-                      })),
-                      {
-                        emoji: toComponentEmoji('CustomColor'),
-                        label: t(l, 'commands.quote.selects.custom_color_label'),
-                        description: t(l, 'commands.quote.selects.color.custom_selected_description'),
-                        value: 'custom',
-                      },
-                      ...(!(session.color in CARD_COLORS)
-                        ? [
-                            {
-                              emoji: toComponentEmoji('Selected'),
-                              label: t(l, 'commands.quote.selects.color.custom_selected_label', {
-                                color: session.color,
-                              }),
-                              description: t(l, 'commands.quote.selects.color.custom_selected_description'),
-                              value: session.color,
-                              default: true,
-                            },
-                          ]
-                        : []),
-                    ],
-                  },
-                ],
-              },
-              {
-                type: ComponentType.ActionRow,
-                components: [
-                  {
-                    type: ComponentType.StringSelect,
-                    custom_id: 'quote-effects',
-                    placeholder: t(l, 'commands.quote.selects.effects_placeholder'),
-                    min_values: 0,
-                    max_values: Object.keys(CARD_EFFECTS).length,
-                    options: Object.entries(CARD_EFFECTS).map(([value, item]) => ({
-                      emoji: toComponentEmoji(item.emoji),
-                      label: item.label,
-                      description: item.description,
-                      value,
-                      default: session.effects.includes(value as EffectKey),
-                    })),
-                  },
-                ],
-              },
-            ],
-            files: [
-              {
-                name: `quote.${session.effects.includes('gif') ? 'gif' : 'png'}`,
-                data: card,
-              },
-            ],
-            flags: MessageFlags.IsComponentsV2,
-          })
-
-          break
-        }
-        case 'custom-font-size': {
-          await client.api.interactions.deferMessageUpdate(i.id, i.token)
-
-          const fontSize =
-            (i as APIModalSubmitInteraction).data.components?.[0]?.type === ComponentType.Label
-              ? parseInt(
-                  (
-                    ((i as APIModalSubmitInteraction).data.components[0] as ModalSubmitLabelComponent)
-                      .component as APIModalSubmitTextInputComponent
-                  ).value,
-                  10,
-                )
-              : undefined
-
-          if (!fontSize || Number.isNaN(fontSize) || fontSize < 20 || fontSize > 100) {
-            await client.api.interactions.followUp(i.application_id, i.token, {
-              components: [
-                {
-                  type: ComponentType.Container,
-                  components: [
-                    {
-                      type: ComponentType.TextDisplay,
-                      content: `${emoji('Exclamation')} ${t(l, 'commands.quote.modals.custom_font_size.invalid')}`,
-                    },
-                  ],
-                },
-              ],
-              flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
-            })
-
-            return
-          }
-
-          session.fontSize = fontSize
-
-          card = await renderQuoteCard({
-            avatar: session.avatar,
-            quote: session.content,
-            emojis: session.emojis,
-            stickers: session.stickers,
-            credit: message.author.global_name ?? message.author.username,
-            mention: `@${message.author.username}`,
-            font: session.font,
-            fontSize: session.fontSize,
-            color: session.color,
-            effects: session.effects,
-          })
-
-          await client.api.interactions.respond(i.application_id, i.id, i.token, {
-            components: [
-              {
-                type: ComponentType.TextDisplay,
-                content: `-# ${hyperlink(`https://discord.com/channels/${interaction.guild_id ?? '@me'}/${message.channel_id}/${message.id}`, t(l, 'commands.quote.original'))}`,
-              },
-              {
-                type: ComponentType.MediaGallery,
-                items: [
-                  {
-                    media: {
-                      url: `attachment://quote.${session.effects.includes('gif') ? 'gif' : 'png'}`,
-                    },
-                  },
-                ],
-              },
-              {
-                type: ComponentType.Container,
-                components: [
-                  {
-                    type: ComponentType.Section,
-                    components: [
-                      {
-                        type: ComponentType.TextDisplay,
-                        content: `## ${emoji('Quote')} ${t(l, 'commands.quote.editor')}`,
-                      },
-                    ],
-                    accessory: {
-                      type: ComponentType.Button,
-                      custom_id: 'random',
-                      label: t(l, 'commands.quote.button.random_label'),
-                      emoji: toComponentEmoji('Spark'),
-                      style: ButtonStyle.Secondary,
-                    },
-                  },
-                ],
-              },
-              {
-                type: ComponentType.ActionRow,
-                components: [
-                  {
-                    type: ComponentType.StringSelect,
-                    custom_id: 'quote-font',
-                    placeholder: t(l, 'commands.quote.selects.font.placeholder'),
-                    options: Object.entries(CARD_FONTS).map(([value, item]) => ({
-                      emoji: toComponentEmoji(item.emoji),
-                      label: item.label,
-                      description: item.description,
-                      value,
-                      default: value === session.font,
-                    })),
-                  },
-                ],
-              },
-              {
-                type: ComponentType.ActionRow,
-                components: [
-                  {
-                    type: ComponentType.StringSelect,
-                    custom_id: 'quote-size',
-                    placeholder: t(l, 'commands.quote.selects.font_size.placeholder'),
-                    options: [
-                      ...Object.entries(FONT_SIZES).map(([value, item]) => ({
-                        ...(value === session.fontSize ? { emoji: toComponentEmoji('Selected') } : {}),
-                        label: item.label,
-                        description: item.description,
-                        value,
-                        default: value === session.fontSize,
-                      })),
-                      {
-                        emoji: toComponentEmoji('CustomFontSize'),
-                        label: t(l, 'commands.quote.selects.font_size.custom_label'),
-                        description: t(l, 'commands.quote.selects.font_size.custom_description'),
-                        value: 'custom',
-                      },
-                      ...(!(session.fontSize in FONT_SIZES)
-                        ? [
-                            {
-                              emoji: toComponentEmoji('Selected'),
-                              label: t(l, 'commands.quote.selects.font_size.custom_selected_label', {
-                                size: session.fontSize,
-                              }),
-                              description: t(l, 'commands.quote.selects.font_size.custom_selected_description'),
-                              value: String(session.fontSize),
-                              default: true,
-                            },
-                          ]
-                        : []),
-                    ],
-                  },
-                ],
-              },
-              {
-                type: ComponentType.ActionRow,
-                components: [
-                  {
-                    type: ComponentType.StringSelect,
-                    custom_id: 'quote-color',
-                    placeholder: t(l, 'commands.quote.selects.color.placeholder'),
-                    options: [
-                      ...Object.entries(CARD_COLORS).map(([value, item]) => ({
-                        emoji: toComponentEmoji(item.emoji),
-                        label: item.label,
-                        description: item.description,
-                        value,
-                        default: value === session.color,
-                      })),
-                      {
-                        emoji: toComponentEmoji('CustomColor'),
-                        label: t(l, 'commands.quote.selects.custom_color_label'),
-                        description: t(l, 'commands.quote.selects.color.custom_selected_description'),
-                        value: 'custom',
-                      },
-                      ...(!(session.color in CARD_COLORS)
-                        ? [
-                            {
-                              emoji: toComponentEmoji('Selected'),
-                              label: t(l, 'commands.quote.selects.color.custom_selected_label', {
-                                color: session.color,
-                              }),
-                              description: t(l, 'commands.quote.selects.color.custom_selected_description'),
-                              value: session.color,
-                              default: true,
-                            },
-                          ]
-                        : []),
-                    ],
-                  },
-                ],
-              },
-              {
-                type: ComponentType.ActionRow,
-                components: [
-                  {
-                    type: ComponentType.StringSelect,
-                    custom_id: 'quote-effects',
-                    placeholder: t(l, 'commands.quote.selects.effects_placeholder'),
-                    min_values: 0,
-                    max_values: Object.keys(CARD_EFFECTS).length,
-                    options: Object.entries(CARD_EFFECTS).map(([value, item]) => ({
-                      emoji: toComponentEmoji(item.emoji),
-                      label: item.label,
-                      description: item.description,
-                      value,
-                      default: session.effects.includes(value as EffectKey),
-                    })),
-                  },
-                ],
-              },
-            ],
-            files: [
-              {
-                name: `quote.${session.effects.includes('gif') ? 'gif' : 'png'}`,
-                data: card,
-              },
-            ],
-            flags: MessageFlags.IsComponentsV2,
-          })
-
-          break
-        }
-        case 'custom-color': {
-          await client.api.interactions.deferMessageUpdate(i.id, i.token)
-
-          const color =
-            (i as APIModalSubmitInteraction).data.components?.[0]?.type === ComponentType.Label
-              ? (
-                  ((i as APIModalSubmitInteraction).data.components[0] as ModalSubmitLabelComponent)
-                    .component as APIModalSubmitTextInputComponent
-                ).value
-              : undefined
-
-          if (!isHex(color)) {
-            await client.api.interactions.followUp(i.application_id, i.token, {
-              components: [
-                {
-                  type: ComponentType.Container,
-                  components: [
-                    {
-                      type: ComponentType.TextDisplay,
-                      content: `${emoji('Exclamation')} ${t(l, 'commands.quote.modals.custom_color.invalid')}`,
-                    },
-                  ],
-                },
-              ],
-              flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
-            })
-
-            return
-          }
-
-          session.color = color
-
-          card = await renderQuoteCard({
-            avatar: session.avatar,
-            quote: session.content,
-            emojis: session.emojis,
-            stickers: session.stickers,
-            credit: message.author.global_name ?? message.author.username,
-            mention: `@${message.author.username}`,
-            font: session.font,
-            fontSize: session.fontSize,
-            color: session.color,
-            effects: session.effects,
-          })
-
-          await client.api.interactions.respond(i.application_id, i.id, i.token, {
-            components: [
-              {
-                type: ComponentType.TextDisplay,
-                content: `-# ${hyperlink(`https://discord.com/channels/${interaction.guild_id ?? '@me'}/${message.channel_id}/${message.id}`, t(l, 'commands.quote.original'))}`,
-              },
-              {
-                type: ComponentType.MediaGallery,
-                items: [
-                  {
-                    media: {
-                      url: `attachment://quote.${session.effects.includes('gif') ? 'gif' : 'png'}`,
-                    },
-                  },
-                ],
-              },
-              {
-                type: ComponentType.Container,
-                components: [
-                  {
-                    type: ComponentType.Section,
-                    components: [
-                      {
-                        type: ComponentType.TextDisplay,
-                        content: `## ${emoji('Quote')} ${t(l, 'commands.quote.editor')}`,
-                      },
-                    ],
-                    accessory: {
-                      type: ComponentType.Button,
-                      custom_id: 'random',
-                      label: t(l, 'commands.quote.button.random_label'),
-                      emoji: toComponentEmoji('Spark'),
-                      style: ButtonStyle.Secondary,
-                    },
-                  },
-                ],
-              },
-              {
-                type: ComponentType.ActionRow,
-                components: [
-                  {
-                    type: ComponentType.StringSelect,
-                    custom_id: 'quote-font',
-                    placeholder: t(l, 'commands.quote.selects.font.placeholder'),
-                    options: Object.entries(CARD_FONTS).map(([value, item]) => ({
-                      emoji: toComponentEmoji(item.emoji),
-                      label: item.label,
-                      description: item.description,
-                      value,
-                      default: value === session.font,
-                    })),
-                  },
-                ],
-              },
-              {
-                type: ComponentType.ActionRow,
-                components: [
-                  {
-                    type: ComponentType.StringSelect,
-                    custom_id: 'quote-size',
-                    placeholder: t(l, 'commands.quote.selects.font_size.placeholder'),
-                    options: [
-                      ...Object.entries(FONT_SIZES).map(([value, item]) => ({
-                        ...(value === session.fontSize ? { emoji: toComponentEmoji('Selected') } : {}),
-                        label: item.label,
-                        description: item.description,
-                        value,
-                        default: value === session.fontSize,
-                      })),
-                      {
-                        emoji: toComponentEmoji('CustomFontSize'),
-                        label: t(l, 'commands.quote.selects.font_size.custom_label'),
-                        description: t(l, 'commands.quote.selects.font_size.custom_description'),
-                        value: 'custom',
-                      },
-                      ...(!(session.fontSize in FONT_SIZES)
-                        ? [
-                            {
-                              emoji: toComponentEmoji('Selected'),
-                              label: t(l, 'commands.quote.selects.font_size.custom_selected_label', {
-                                size: session.fontSize,
-                              }),
-                              description: t(l, 'commands.quote.selects.font_size.custom_selected_description'),
-                              value: String(session.fontSize),
-                              default: true,
-                            },
-                          ]
-                        : []),
-                    ],
-                  },
-                ],
-              },
-              {
-                type: ComponentType.ActionRow,
-                components: [
-                  {
-                    type: ComponentType.StringSelect,
-                    custom_id: 'quote-color',
-                    placeholder: t(l, 'commands.quote.selects.color.placeholder'),
-                    options: [
-                      ...Object.entries(CARD_COLORS).map(([value, item]) => ({
-                        emoji: toComponentEmoji(item.emoji),
-                        label: item.label,
-                        description: item.description,
-                        value,
-                        default: value === session.color,
-                      })),
-                      {
-                        emoji: toComponentEmoji('CustomColor'),
-                        label: t(l, 'commands.quote.selects.custom_color_label'),
-                        description: t(l, 'commands.quote.selects.color.custom_selected_description'),
-                        value: 'custom',
-                      },
-                      ...(!(session.color in CARD_COLORS)
-                        ? [
-                            {
-                              emoji: toComponentEmoji('Selected'),
-                              label: t(l, 'commands.quote.selects.color.custom_selected_label', {
-                                color: session.color,
-                              }),
-                              description: t(l, 'commands.quote.selects.color.custom_selected_description'),
-                              value: session.color,
-                              default: true,
-                            },
-                          ]
-                        : []),
-                    ],
-                  },
-                ],
-              },
-              {
-                type: ComponentType.ActionRow,
-                components: [
-                  {
-                    type: ComponentType.StringSelect,
-                    custom_id: 'quote-effects',
-                    placeholder: t(l, 'commands.quote.selects.effects_placeholder'),
-                    min_values: 0,
-                    max_values: Object.keys(CARD_EFFECTS).length,
-                    options: Object.entries(CARD_EFFECTS).map(([value, item]) => ({
-                      emoji: toComponentEmoji(item.emoji),
-                      label: item.label,
-                      description: item.description,
-                      value,
-                      default: session.effects.includes(value as EffectKey),
-                    })),
-                  },
-                ],
-              },
-            ],
-            files: [
-              {
-                name: `quote.${session.effects.includes('gif') ? 'gif' : 'png'}`,
-                data: card,
-              },
-            ],
-            flags: MessageFlags.IsComponentsV2,
-          })
-
-          break
-        }
-      }
-    })
-
-    collector.once('end', () => {
-      sessions.delete(interaction.token)
-
-      void client.api.interactions
-        .respond(interaction.application_id, interaction.id, interaction.token, {
-          components: [
-            {
-              type: ComponentType.TextDisplay,
-              content: `-# ${hyperlink(`https://discord.com/channels/${interaction.guild_id ?? '@me'}/${message.channel_id}/${message.id}`, 'Jump to original message')}`,
-            },
-            {
-              type: ComponentType.MediaGallery,
-              items: [
-                {
-                  media: {
-                    url: `attachment://quote.${session.effects.includes('gif') ? 'gif' : 'png'}`,
-                  },
-                },
-              ],
-            },
-            {
-              type: ComponentType.Container,
-              components: [
-                {
-                  type: ComponentType.Section,
-                  components: [
-                    {
-                      type: ComponentType.TextDisplay,
-                      content: `${emoji('Quote')} ${t(l, 'commands.quote.editor')}`,
-                    },
-                  ],
-                  accessory: {
-                    type: ComponentType.Button,
-                    custom_id: 'random',
-                    label: t(l, 'commands.quote.button.random_label'),
-                    emoji: toComponentEmoji('Spark'),
-                    style: ButtonStyle.Secondary,
-                    disabled: true,
-                  },
-                },
-              ],
-            },
-            {
-              type: ComponentType.ActionRow,
-              components: [
-                {
+                type: ComponentType.Label,
+                label: t(l, 'commands.quote.modals.font.style_label'),
+                component: {
                   type: ComponentType.StringSelect,
-                  custom_id: 'quote-font',
-                  placeholder: t(l, 'commands.quote.selects.font.placeholder'),
+                  custom_id: 'font_style',
                   options: Object.entries(CARD_FONTS).map(([value, item]) => ({
                     emoji: toComponentEmoji(item.emoji),
                     label: item.label,
@@ -1761,112 +279,1270 @@ createApplicationCommand({
                     value,
                     default: value === session.font,
                   })),
-                  disabled: true,
                 },
-              ],
-            },
-            {
-              type: ComponentType.ActionRow,
-              components: [
-                {
+              },
+              {
+                type: ComponentType.Label,
+                label: t(l, 'commands.quote.modals.font.size_label'),
+                component: {
                   type: ComponentType.StringSelect,
-                  custom_id: 'quote-size',
-                  placeholder: t(l, 'commands.quote.selects.font_size.placeholder'),
-                  options: [
-                    ...Object.entries(FONT_SIZES).map(([value, item]) => ({
-                      ...(value === session.fontSize ? { emoji: toComponentEmoji('Selected') } : {}),
-                      label: item.label,
-                      description: item.description,
-                      value,
-                      default: value === session.fontSize,
-                    })),
-                    {
-                      emoji: toComponentEmoji('CustomFontSize'),
-                      label: t(l, 'commands.quote.selects.font_size.custom_label'),
-                      description: t(l, 'commands.quote.selects.font_size.custom_description'),
-                      value: 'custom',
-                    },
-                    ...(!(session.fontSize in FONT_SIZES)
-                      ? [
-                          {
-                            emoji: toComponentEmoji('Selected'),
-                            label: t(l, 'commands.quote.selects.font_size.custom_selected_label', {
-                              size: session.fontSize,
-                            }),
-                            description: t(l, 'commands.quote.selects.font_size.custom_selected_description'),
-                            value: String(session.fontSize),
-                            default: true,
-                          },
-                        ]
-                      : []),
-                  ],
-                  disabled: true,
-                },
-              ],
-            },
-            {
-              type: ComponentType.ActionRow,
-              components: [
-                {
-                  type: ComponentType.StringSelect,
-                  custom_id: 'quote-color',
-                  placeholder: t(l, 'commands.quote.selects.color.placeholder'),
-                  options: [
-                    ...Object.entries(CARD_COLORS).map(([value, item]) => ({
-                      emoji: toComponentEmoji(item.emoji),
-                      label: item.label,
-                      description: item.description,
-                      value,
-                      default: value === session.color,
-                    })),
-                    {
-                      emoji: toComponentEmoji('CustomColor'),
-                      label: t(l, 'commands.quote.selects.custom_color_label'),
-                      description: t(l, 'commands.quote.selects.color.custom_selected_description'),
-                      value: 'custom',
-                    },
-                    ...(!(session.color in CARD_COLORS)
-                      ? [
-                          {
-                            emoji: toComponentEmoji('Selected'),
-                            label: t(l, 'commands.quote.selects.color.custom_selected_label', {
-                              color: session.color,
-                            }),
-                            description: t(l, 'commands.quote.selects.color.custom_selected_description'),
-                            value: session.color,
-                            default: true,
-                          },
-                        ]
-                      : []),
-                  ],
-                  disabled: true,
-                },
-              ],
-            },
-            {
-              type: ComponentType.ActionRow,
-              components: [
-                {
-                  type: ComponentType.StringSelect,
-                  custom_id: 'quote-effects',
-                  placeholder: t(l, 'commands.quote.selects.effects_placeholder'),
-                  min_values: 0,
-                  max_values: Object.keys(CARD_EFFECTS).length,
-                  options: Object.entries(CARD_EFFECTS).map(([value, item]) => ({
-                    emoji: toComponentEmoji(item.emoji),
+                  custom_id: 'font_size',
+                  options: Object.entries(FONT_SIZES).map(([value, item]) => ({
+                    emoji: value === session.fontSize ? toComponentEmoji('Selected') : undefined,
                     label: item.label,
                     description: item.description,
                     value,
-                    default: session.effects.includes(value as EffectKey),
+                    default: value === session.fontSize,
                   })),
-                  disabled: true,
                 },
-              ],
-            },
-          ],
-          flags: MessageFlags.IsComponentsV2,
-        })
-        .catch(() => null)
+              },
+            ],
+          })
+
+          break
+        }
+        case 'color': {
+          await client.api.interactions.createModal(i.id, i.token, {
+            title: t(l, 'commands.quote.modals.color.title'),
+            custom_id: 'color_modal',
+            components: [
+              {
+                type: ComponentType.Label,
+                label: t(l, 'commands.quote.modals.color.label'),
+                component: {
+                  type: ComponentType.ColorPicker,
+                  custom_id: 'color_picker',
+                  default: resolveColorPickerValue(session.color),
+                },
+              },
+            ],
+          })
+
+          break
+        }
+        case 'layout': {
+          await client.api.interactions.deferMessageUpdate(i.id, i.token)
+
+          const index = session.effects.indexOf('full-bleed')
+
+          if (index === -1) session.effects.push('full-bleed')
+          else session.effects.splice(index, 1)
+
+          card = await renderQuoteCard({
+            avatar: session.avatar,
+            quote: session.content,
+            emojis: session.emojis,
+            stickers: session.stickers,
+            credit: message.author.global_name ?? message.author.username,
+            mention: `@${message.author.username}`,
+            font: session.font,
+            fontSize: session.fontSize,
+            color: session.color,
+            effects: session.effects,
+          })
+
+          await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+            components: [
+              {
+                type: ComponentType.TextDisplay,
+                content: `-# ${hyperlink(`https://discord.com/channels/${interaction.guild_id ?? '@me'}/${message.channel_id}/${message.id}`, t(l, 'commands.quote.original'))}`,
+              },
+              {
+                type: ComponentType.MediaGallery,
+                items: [
+                  {
+                    media: {
+                      url: `attachment://quote.gif`,
+                    },
+                  },
+                ],
+              },
+              {
+                type: ComponentType.ActionRow,
+                components: [
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'font',
+                    emoji: toComponentEmoji('MPlusRounded'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'color',
+                    emoji: toComponentEmoji('Color'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'layout',
+                    emoji: toComponentEmoji('Auto'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.OverflowMenu,
+                    groups: [
+                      {
+                        label: t(l, 'commands.quote.effects.title'),
+                        components: [
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'flip',
+                            emoji: toComponentEmoji('Flip'),
+                            label: t(l, 'commands.quote.effects.flip.name'),
+                            description: t(l, 'commands.quote.effects.flip.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'flop',
+                            emoji: toComponentEmoji('Flop'),
+                            label: t(l, 'commands.quote.effects.flop.name'),
+                            description: t(l, 'commands.quote.effects.flop.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'grayscale',
+                            emoji: toComponentEmoji('Grayscale'),
+                            label: t(l, 'commands.quote.effects.grayscale.name'),
+                            description: t(l, 'commands.quote.effects.grayscale.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'blur',
+                            emoji: toComponentEmoji('Blur'),
+                            label: t(l, 'commands.quote.effects.blur.name'),
+                            description: t(l, 'commands.quote.effects.blur.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'brightness',
+                            emoji: toComponentEmoji('BrightnessBoost'),
+                            label: t(l, 'commands.quote.effects.brightness.name'),
+                            description: t(l, 'commands.quote.effects.brightness.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'pixelate',
+                            emoji: toComponentEmoji('Pixelate'),
+                            label: t(l, 'commands.quote.effects.pixelate.name'),
+                            description: t(l, 'commands.quote.effects.pixelate.description'),
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+            files: [
+              {
+                name: `quote.gif`,
+                data: card,
+              },
+            ],
+            flags: MessageFlags.IsComponentsV2,
+          })
+
+          break
+        }
+        case 'flip': {
+          await client.api.interactions.deferMessageUpdate(i.id, i.token)
+
+          const index = session.effects.indexOf('flip')
+
+          if (index === -1) session.effects.push('flip')
+          else session.effects.splice(index, 1)
+
+          card = await renderQuoteCard({
+            avatar: session.avatar,
+            quote: quote.content,
+            emojis: quote.emojis,
+            stickers: quote.stickers,
+            credit: message.author.global_name ?? message.author.username,
+            mention: `@${message.author.username}`,
+            font: session.font,
+            fontSize: session.fontSize,
+            color: session.color,
+            effects: session.effects,
+          })
+
+          await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+            components: [
+              {
+                type: ComponentType.TextDisplay,
+                content: `-# ${hyperlink(`https://discord.com/channels/${interaction.guild_id ?? '@me'}/${message.channel_id}/${message.id}`, t(l, 'commands.quote.original'))}`,
+              },
+              {
+                type: ComponentType.MediaGallery,
+                items: [
+                  {
+                    media: {
+                      url: `attachment://quote.gif`,
+                    },
+                  },
+                ],
+              },
+              {
+                type: ComponentType.ActionRow,
+                components: [
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'font',
+                    emoji: toComponentEmoji('MPlusRounded'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'color',
+                    emoji: toComponentEmoji('Color'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'layout',
+                    emoji: toComponentEmoji('Auto'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.OverflowMenu,
+                    groups: [
+                      {
+                        label: t(l, 'commands.quote.effects.title'),
+                        components: [
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'flip',
+                            emoji: toComponentEmoji('Flip'),
+                            label: t(l, 'commands.quote.effects.flip.name'),
+                            description: t(l, 'commands.quote.effects.flip.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'flop',
+                            emoji: toComponentEmoji('Flop'),
+                            label: t(l, 'commands.quote.effects.flop.name'),
+                            description: t(l, 'commands.quote.effects.flop.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'grayscale',
+                            emoji: toComponentEmoji('Grayscale'),
+                            label: t(l, 'commands.quote.effects.grayscale.name'),
+                            description: t(l, 'commands.quote.effects.grayscale.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'blur',
+                            emoji: toComponentEmoji('Blur'),
+                            label: t(l, 'commands.quote.effects.blur.name'),
+                            description: t(l, 'commands.quote.effects.blur.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'brightness',
+                            emoji: toComponentEmoji('BrightnessBoost'),
+                            label: t(l, 'commands.quote.effects.brightness.name'),
+                            description: t(l, 'commands.quote.effects.brightness.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'pixelate',
+                            emoji: toComponentEmoji('Pixelate'),
+                            label: t(l, 'commands.quote.effects.pixelate.name'),
+                            description: t(l, 'commands.quote.effects.pixelate.description'),
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+            files: [
+              {
+                name: `quote.gif`,
+                data: card,
+              },
+            ],
+            flags: MessageFlags.IsComponentsV2,
+          })
+
+          break
+        }
+        case 'flop': {
+          await client.api.interactions.deferMessageUpdate(i.id, i.token)
+
+          const index = session.effects.indexOf('flop')
+
+          if (index === -1) session.effects.push('flop')
+          else session.effects.splice(index, 1)
+
+          card = await renderQuoteCard({
+            avatar: session.avatar,
+            quote: quote.content,
+            emojis: quote.emojis,
+            stickers: quote.stickers,
+            credit: message.author.global_name ?? message.author.username,
+            mention: `@${message.author.username}`,
+            font: session.font,
+            fontSize: session.fontSize,
+            color: session.color,
+            effects: session.effects,
+          })
+
+          await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+            components: [
+              {
+                type: ComponentType.TextDisplay,
+                content: `-# ${hyperlink(`https://discord.com/channels/${interaction.guild_id ?? '@me'}/${message.channel_id}/${message.id}`, t(l, 'commands.quote.original'))}`,
+              },
+              {
+                type: ComponentType.MediaGallery,
+                items: [
+                  {
+                    media: {
+                      url: `attachment://quote.gif`,
+                    },
+                  },
+                ],
+              },
+              {
+                type: ComponentType.ActionRow,
+                components: [
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'font',
+                    emoji: toComponentEmoji('MPlusRounded'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'color',
+                    emoji: toComponentEmoji('Color'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'layout',
+                    emoji: toComponentEmoji('Auto'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.OverflowMenu,
+                    groups: [
+                      {
+                        label: t(l, 'commands.quote.effects.title'),
+                        components: [
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'flip',
+                            emoji: toComponentEmoji('Flip'),
+                            label: t(l, 'commands.quote.effects.flip.name'),
+                            description: t(l, 'commands.quote.effects.flip.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'flop',
+                            emoji: toComponentEmoji('Flop'),
+                            label: t(l, 'commands.quote.effects.flop.name'),
+                            description: t(l, 'commands.quote.effects.flop.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'grayscale',
+                            emoji: toComponentEmoji('Grayscale'),
+                            label: t(l, 'commands.quote.effects.grayscale.name'),
+                            description: t(l, 'commands.quote.effects.grayscale.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'blur',
+                            emoji: toComponentEmoji('Blur'),
+                            label: t(l, 'commands.quote.effects.blur.name'),
+                            description: t(l, 'commands.quote.effects.blur.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'brightness',
+                            emoji: toComponentEmoji('BrightnessBoost'),
+                            label: t(l, 'commands.quote.effects.brightness.name'),
+                            description: t(l, 'commands.quote.effects.brightness.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'pixelate',
+                            emoji: toComponentEmoji('Pixelate'),
+                            label: t(l, 'commands.quote.effects.pixelate.name'),
+                            description: t(l, 'commands.quote.effects.pixelate.description'),
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+            files: [
+              {
+                name: `quote.gif`,
+                data: card,
+              },
+            ],
+            flags: MessageFlags.IsComponentsV2,
+          })
+
+          break
+        }
+        case 'grayscale': {
+          await client.api.interactions.deferMessageUpdate(i.id, i.token)
+
+          const index = session.effects.indexOf('grayscale')
+
+          if (index === -1) session.effects.push('grayscale')
+          else session.effects.splice(index, 1)
+
+          card = await renderQuoteCard({
+            avatar: session.avatar,
+            quote: quote.content,
+            emojis: quote.emojis,
+            stickers: quote.stickers,
+            credit: message.author.global_name ?? message.author.username,
+            mention: `@${message.author.username}`,
+            font: session.font,
+            fontSize: session.fontSize,
+            color: session.color,
+            effects: session.effects,
+          })
+
+          await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+            components: [
+              {
+                type: ComponentType.TextDisplay,
+                content: `-# ${hyperlink(`https://discord.com/channels/${interaction.guild_id ?? '@me'}/${message.channel_id}/${message.id}`, t(l, 'commands.quote.original'))}`,
+              },
+              {
+                type: ComponentType.MediaGallery,
+                items: [
+                  {
+                    media: {
+                      url: `attachment://quote.gif`,
+                    },
+                  },
+                ],
+              },
+              {
+                type: ComponentType.ActionRow,
+                components: [
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'font',
+                    emoji: toComponentEmoji('MPlusRounded'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'color',
+                    emoji: toComponentEmoji('Color'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'layout',
+                    emoji: toComponentEmoji('Auto'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.OverflowMenu,
+                    groups: [
+                      {
+                        label: t(l, 'commands.quote.effects.title'),
+                        components: [
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'flip',
+                            emoji: toComponentEmoji('Flip'),
+                            label: t(l, 'commands.quote.effects.flip.name'),
+                            description: t(l, 'commands.quote.effects.flip.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'flop',
+                            emoji: toComponentEmoji('Flop'),
+                            label: t(l, 'commands.quote.effects.flop.name'),
+                            description: t(l, 'commands.quote.effects.flop.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'grayscale',
+                            emoji: toComponentEmoji('Grayscale'),
+                            label: t(l, 'commands.quote.effects.grayscale.name'),
+                            description: t(l, 'commands.quote.effects.grayscale.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'blur',
+                            emoji: toComponentEmoji('Blur'),
+                            label: t(l, 'commands.quote.effects.blur.name'),
+                            description: t(l, 'commands.quote.effects.blur.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'brightness',
+                            emoji: toComponentEmoji('BrightnessBoost'),
+                            label: t(l, 'commands.quote.effects.brightness.name'),
+                            description: t(l, 'commands.quote.effects.brightness.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'pixelate',
+                            emoji: toComponentEmoji('Pixelate'),
+                            label: t(l, 'commands.quote.effects.pixelate.name'),
+                            description: t(l, 'commands.quote.effects.pixelate.description'),
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+            files: [
+              {
+                name: `quote.gif`,
+                data: card,
+              },
+            ],
+            flags: MessageFlags.IsComponentsV2,
+          })
+          break
+        }
+        case 'blur': {
+          await client.api.interactions.deferMessageUpdate(i.id, i.token)
+
+          const index = session.effects.indexOf('blur')
+
+          if (index === -1) session.effects.push('blur')
+          else session.effects.splice(index, 1)
+
+          card = await renderQuoteCard({
+            avatar: session.avatar,
+            quote: quote.content,
+            emojis: quote.emojis,
+            stickers: quote.stickers,
+            credit: message.author.global_name ?? message.author.username,
+            mention: `@${message.author.username}`,
+            font: session.font,
+            fontSize: session.fontSize,
+            color: session.color,
+            effects: session.effects,
+          })
+
+          await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+            components: [
+              {
+                type: ComponentType.TextDisplay,
+                content: `-# ${hyperlink(`https://discord.com/channels/${interaction.guild_id ?? '@me'}/${message.channel_id}/${message.id}`, t(l, 'commands.quote.original'))}`,
+              },
+              {
+                type: ComponentType.MediaGallery,
+                items: [
+                  {
+                    media: {
+                      url: `attachment://quote.gif`,
+                    },
+                  },
+                ],
+              },
+              {
+                type: ComponentType.ActionRow,
+                components: [
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'font',
+                    emoji: toComponentEmoji('MPlusRounded'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'color',
+                    emoji: toComponentEmoji('Color'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'layout',
+                    emoji: toComponentEmoji('Auto'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.OverflowMenu,
+                    groups: [
+                      {
+                        label: t(l, 'commands.quote.effects.title'),
+                        components: [
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'flip',
+                            emoji: toComponentEmoji('Flip'),
+                            label: t(l, 'commands.quote.effects.flip.name'),
+                            description: t(l, 'commands.quote.effects.flip.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'flop',
+                            emoji: toComponentEmoji('Flop'),
+                            label: t(l, 'commands.quote.effects.flop.name'),
+                            description: t(l, 'commands.quote.effects.flop.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'grayscale',
+                            emoji: toComponentEmoji('Grayscale'),
+                            label: t(l, 'commands.quote.effects.grayscale.name'),
+                            description: t(l, 'commands.quote.effects.grayscale.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'blur',
+                            emoji: toComponentEmoji('Blur'),
+                            label: t(l, 'commands.quote.effects.blur.name'),
+                            description: t(l, 'commands.quote.effects.blur.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'brightness',
+                            emoji: toComponentEmoji('BrightnessBoost'),
+                            label: t(l, 'commands.quote.effects.brightness.name'),
+                            description: t(l, 'commands.quote.effects.brightness.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'pixelate',
+                            emoji: toComponentEmoji('Pixelate'),
+                            label: t(l, 'commands.quote.effects.pixelate.name'),
+                            description: t(l, 'commands.quote.effects.pixelate.description'),
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+            files: [
+              {
+                name: `quote.gif`,
+                data: card,
+              },
+            ],
+            flags: MessageFlags.IsComponentsV2,
+          })
+          break
+        }
+        case 'brightness': {
+          await client.api.interactions.deferMessageUpdate(i.id, i.token)
+
+          const index = session.effects.indexOf('brightness')
+
+          if (index === -1) session.effects.push('brightness')
+          else session.effects.splice(index, 1)
+
+          card = await renderQuoteCard({
+            avatar: session.avatar,
+            quote: quote.content,
+            emojis: quote.emojis,
+            stickers: quote.stickers,
+            credit: message.author.global_name ?? message.author.username,
+            mention: `@${message.author.username}`,
+            font: session.font,
+            fontSize: session.fontSize,
+            color: session.color,
+            effects: session.effects,
+          })
+
+          await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+            components: [
+              {
+                type: ComponentType.TextDisplay,
+                content: `-# ${hyperlink(`https://discord.com/channels/${interaction.guild_id ?? '@me'}/${message.channel_id}/${message.id}`, t(l, 'commands.quote.original'))}`,
+              },
+              {
+                type: ComponentType.MediaGallery,
+                items: [
+                  {
+                    media: {
+                      url: `attachment://quote.gif`,
+                    },
+                  },
+                ],
+              },
+              {
+                type: ComponentType.ActionRow,
+                components: [
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'font',
+                    emoji: toComponentEmoji('MPlusRounded'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'color',
+                    emoji: toComponentEmoji('Color'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'layout',
+                    emoji: toComponentEmoji('Auto'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.OverflowMenu,
+                    groups: [
+                      {
+                        label: t(l, 'commands.quote.effects.title'),
+                        components: [
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'flip',
+                            emoji: toComponentEmoji('Flip'),
+                            label: t(l, 'commands.quote.effects.flip.name'),
+                            description: t(l, 'commands.quote.effects.flip.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'flop',
+                            emoji: toComponentEmoji('Flop'),
+                            label: t(l, 'commands.quote.effects.flop.name'),
+                            description: t(l, 'commands.quote.effects.flop.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'grayscale',
+                            emoji: toComponentEmoji('Grayscale'),
+                            label: t(l, 'commands.quote.effects.grayscale.name'),
+                            description: t(l, 'commands.quote.effects.grayscale.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'blur',
+                            emoji: toComponentEmoji('Blur'),
+                            label: t(l, 'commands.quote.effects.blur.name'),
+                            description: t(l, 'commands.quote.effects.blur.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'brightness',
+                            emoji: toComponentEmoji('BrightnessBoost'),
+                            label: t(l, 'commands.quote.effects.brightness.name'),
+                            description: t(l, 'commands.quote.effects.brightness.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'pixelate',
+                            emoji: toComponentEmoji('Pixelate'),
+                            label: t(l, 'commands.quote.effects.pixelate.name'),
+                            description: t(l, 'commands.quote.effects.pixelate.description'),
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+            files: [
+              {
+                name: `quote.gif`,
+                data: card,
+              },
+            ],
+            flags: MessageFlags.IsComponentsV2,
+          })
+
+          break
+        }
+        case 'pixelate': {
+          await client.api.interactions.deferMessageUpdate(i.id, i.token)
+
+          const index = session.effects.indexOf('pixelate')
+
+          if (index === -1) session.effects.push('pixelate')
+          else session.effects.splice(index, 1)
+
+          card = await renderQuoteCard({
+            avatar: session.avatar,
+            quote: quote.content,
+            emojis: quote.emojis,
+            stickers: quote.stickers,
+            credit: message.author.global_name ?? message.author.username,
+            mention: `@${message.author.username}`,
+            font: session.font,
+            fontSize: session.fontSize,
+            color: session.color,
+            effects: session.effects,
+          })
+
+          await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+            components: [
+              {
+                type: ComponentType.TextDisplay,
+                content: `-# ${hyperlink(`https://discord.com/channels/${interaction.guild_id ?? '@me'}/${message.channel_id}/${message.id}`, t(l, 'commands.quote.original'))}`,
+              },
+              {
+                type: ComponentType.MediaGallery,
+                items: [
+                  {
+                    media: {
+                      url: `attachment://quote.gif`,
+                    },
+                  },
+                ],
+              },
+              {
+                type: ComponentType.ActionRow,
+                components: [
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'font',
+                    emoji: toComponentEmoji('MPlusRounded'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'color',
+                    emoji: toComponentEmoji('Color'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'layout',
+                    emoji: toComponentEmoji('Auto'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.OverflowMenu,
+                    groups: [
+                      {
+                        label: t(l, 'commands.quote.effects.title'),
+                        components: [
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'flip',
+                            emoji: toComponentEmoji('Flip'),
+                            label: t(l, 'commands.quote.effects.flip.name'),
+                            description: t(l, 'commands.quote.effects.flip.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'flop',
+                            emoji: toComponentEmoji('Flop'),
+                            label: t(l, 'commands.quote.effects.flop.name'),
+                            description: t(l, 'commands.quote.effects.flop.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'grayscale',
+                            emoji: toComponentEmoji('Grayscale'),
+                            label: t(l, 'commands.quote.effects.grayscale.name'),
+                            description: t(l, 'commands.quote.effects.grayscale.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'blur',
+                            emoji: toComponentEmoji('Blur'),
+                            label: t(l, 'commands.quote.effects.blur.name'),
+                            description: t(l, 'commands.quote.effects.blur.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'brightness',
+                            emoji: toComponentEmoji('BrightnessBoost'),
+                            label: t(l, 'commands.quote.effects.brightness.name'),
+                            description: t(l, 'commands.quote.effects.brightness.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'pixelate',
+                            emoji: toComponentEmoji('Pixelate'),
+                            label: t(l, 'commands.quote.effects.pixelate.name'),
+                            description: t(l, 'commands.quote.effects.pixelate.description'),
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+            files: [
+              {
+                name: `quote.gif`,
+                data: card,
+              },
+            ],
+            flags: MessageFlags.IsComponentsV2,
+          })
+          break
+        }
+        case 'font_modal': {
+          await client.api.interactions.deferMessageUpdate(i.id, i.token)
+
+          // @ts-ignore
+          const font = (i as APIModalSubmitInteraction).data.components[0].component.values[0]
+          // @ts-ignore
+          const size = (i as APIModalSubmitInteraction).data.components[1].component.values[0]
+
+          session.font = (font as FontKey) ?? session.font
+          session.fontSize = (size as FontSizeKey) ?? session.fontSize
+
+          card = await renderQuoteCard({
+            avatar: session.avatar,
+            quote: session.content,
+            emojis: session.emojis,
+            stickers: session.stickers,
+            credit: message.author.global_name ?? message.author.username,
+            mention: `@${message.author.username}`,
+            font: session.font,
+            fontSize: session.fontSize,
+            color: session.color,
+            effects: session.effects,
+          })
+
+          await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+            components: [
+              {
+                type: ComponentType.TextDisplay,
+                content: `-# ${hyperlink(`https://discord.com/channels/${interaction.guild_id ?? '@me'}/${message.channel_id}/${message.id}`, t(l, 'commands.quote.original'))}`,
+              },
+              {
+                type: ComponentType.MediaGallery,
+                items: [
+                  {
+                    media: {
+                      url: `attachment://quote.gif`,
+                    },
+                  },
+                ],
+              },
+              {
+                type: ComponentType.ActionRow,
+                components: [
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'font',
+                    emoji: toComponentEmoji('MPlusRounded'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'color',
+                    emoji: toComponentEmoji('Color'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'layout',
+                    emoji: toComponentEmoji('Auto'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.OverflowMenu,
+                    groups: [
+                      {
+                        label: t(l, 'commands.quote.effects.title'),
+                        components: [
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'flip',
+                            emoji: toComponentEmoji('Flip'),
+                            label: t(l, 'commands.quote.effects.flip.name'),
+                            description: t(l, 'commands.quote.effects.flip.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'flop',
+                            emoji: toComponentEmoji('Flop'),
+                            label: t(l, 'commands.quote.effects.flop.name'),
+                            description: t(l, 'commands.quote.effects.flop.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'grayscale',
+                            emoji: toComponentEmoji('Grayscale'),
+                            label: t(l, 'commands.quote.effects.grayscale.name'),
+                            description: t(l, 'commands.quote.effects.grayscale.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'blur',
+                            emoji: toComponentEmoji('Blur'),
+                            label: t(l, 'commands.quote.effects.blur.name'),
+                            description: t(l, 'commands.quote.effects.blur.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'brightness',
+                            emoji: toComponentEmoji('BrightnessBoost'),
+                            label: t(l, 'commands.quote.effects.brightness.name'),
+                            description: t(l, 'commands.quote.effects.brightness.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'pixelate',
+                            emoji: toComponentEmoji('Pixelate'),
+                            label: t(l, 'commands.quote.effects.pixelate.name'),
+                            description: t(l, 'commands.quote.effects.pixelate.description'),
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+            files: [
+              {
+                name: `quote.gif`,
+                data: card,
+              },
+            ],
+            flags: MessageFlags.IsComponentsV2,
+          })
+
+          break
+        }
+        case 'color_modal': {
+          await client.api.interactions.deferMessageUpdate(i.id, i.token)
+
+          // @ts-ignore
+          const color = (i as APIModalSubmitInteraction).data.components[0].component.value
+
+          session.color = convertToHex(color)
+
+          card = await renderQuoteCard({
+            avatar: session.avatar,
+            quote: session.content,
+            emojis: session.emojis,
+            stickers: session.stickers,
+            credit: message.author.global_name ?? message.author.username,
+            mention: `@${message.author.username}`,
+            font: session.font,
+            fontSize: session.fontSize,
+            color: session.color,
+            effects: session.effects,
+          })
+
+          await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+            components: [
+              {
+                type: ComponentType.TextDisplay,
+                content: `-# ${hyperlink(`https://discord.com/channels/${interaction.guild_id ?? '@me'}/${message.channel_id}/${message.id}`, t(l, 'commands.quote.original'))}`,
+              },
+              {
+                type: ComponentType.MediaGallery,
+                items: [
+                  {
+                    media: {
+                      url: `attachment://quote.gif`,
+                    },
+                  },
+                ],
+              },
+              {
+                type: ComponentType.ActionRow,
+                components: [
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'font',
+                    emoji: toComponentEmoji('MPlusRounded'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'color',
+                    emoji: toComponentEmoji('Color'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'layout',
+                    emoji: toComponentEmoji('Auto'),
+                    style: ButtonStyle.Secondary,
+                  },
+                  {
+                    type: ComponentType.OverflowMenu,
+                    groups: [
+                      {
+                        label: t(l, 'commands.quote.effects.title'),
+                        components: [
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'flip',
+                            emoji: toComponentEmoji('Flip'),
+                            label: t(l, 'commands.quote.effects.flip.name'),
+                            description: t(l, 'commands.quote.effects.flip.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'flop',
+                            emoji: toComponentEmoji('Flop'),
+                            label: t(l, 'commands.quote.effects.flop.name'),
+                            description: t(l, 'commands.quote.effects.flop.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'grayscale',
+                            emoji: toComponentEmoji('Grayscale'),
+                            label: t(l, 'commands.quote.effects.grayscale.name'),
+                            description: t(l, 'commands.quote.effects.grayscale.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'blur',
+                            emoji: toComponentEmoji('Blur'),
+                            label: t(l, 'commands.quote.effects.blur.name'),
+                            description: t(l, 'commands.quote.effects.blur.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'brightness',
+                            emoji: toComponentEmoji('BrightnessBoost'),
+                            label: t(l, 'commands.quote.effects.brightness.name'),
+                            description: t(l, 'commands.quote.effects.brightness.description'),
+                          },
+                          {
+                            type: ComponentType.MenuActionItem,
+                            custom_id: 'pixelate',
+                            emoji: toComponentEmoji('Pixelate'),
+                            label: t(l, 'commands.quote.effects.pixelate.name'),
+                            description: t(l, 'commands.quote.effects.pixelate.description'),
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+            files: [
+              {
+                name: `quote.gif`,
+                data: card,
+              },
+            ],
+            flags: MessageFlags.IsComponentsV2,
+          })
+        }
+      }
+    })
+
+    collector.once('end', () => {
+      sessions.delete(interaction.token)
+
+      void client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+        components: [
+          {
+            type: ComponentType.TextDisplay,
+            content: `-# ${hyperlink(`https://discord.com/channels/${interaction.guild_id ?? '@me'}/${message.channel_id}/${message.id}`, t(l, 'commands.quote.original'))}`,
+          },
+          {
+            type: ComponentType.MediaGallery,
+            items: [
+              {
+                media: {
+                  url: `attachment://quote.gif`,
+                },
+              },
+            ],
+          },
+          {
+            type: ComponentType.ActionRow,
+            components: [
+              {
+                type: ComponentType.Button,
+                custom_id: 'font',
+                emoji: toComponentEmoji('MPlusRounded'),
+                style: ButtonStyle.Secondary,
+                disabled: true,
+              },
+              {
+                type: ComponentType.Button,
+                custom_id: 'color',
+                emoji: toComponentEmoji('Color'),
+                style: ButtonStyle.Secondary,
+                disabled: true,
+              },
+              {
+                type: ComponentType.Button,
+                custom_id: 'layout',
+                emoji: toComponentEmoji('Auto'),
+                style: ButtonStyle.Secondary,
+                disabled: true,
+              },
+              {
+                type: ComponentType.OverflowMenu,
+                groups: [
+                  {
+                    label: t(l, 'commands.quote.effects.title'),
+                    components: [
+                      {
+                        type: ComponentType.MenuActionItem,
+                        custom_id: 'flip',
+                        emoji: toComponentEmoji('Flip'),
+                        label: t(l, 'commands.quote.effects.flip.name'),
+                        description: t(l, 'commands.quote.effects.flip.description'),
+                        disabled: true,
+                      },
+                      {
+                        type: ComponentType.MenuActionItem,
+                        custom_id: 'flop',
+                        emoji: toComponentEmoji('Flop'),
+                        label: t(l, 'commands.quote.effects.flop.name'),
+                        description: t(l, 'commands.quote.effects.flop.description'),
+                        disabled: true,
+                      },
+                      {
+                        type: ComponentType.MenuActionItem,
+                        custom_id: 'grayscale',
+                        emoji: toComponentEmoji('Grayscale'),
+                        label: t(l, 'commands.quote.effects.grayscale.name'),
+                        description: t(l, 'commands.quote.effects.grayscale.description'),
+                        disabled: true,
+                      },
+                      {
+                        type: ComponentType.MenuActionItem,
+                        custom_id: 'blur',
+                        emoji: toComponentEmoji('Blur'),
+                        label: t(l, 'commands.quote.effects.blur.name'),
+                        description: t(l, 'commands.quote.effects.blur.description'),
+                        disabled: true,
+                      },
+                      {
+                        type: ComponentType.MenuActionItem,
+                        custom_id: 'brightness',
+                        emoji: toComponentEmoji('BrightnessBoost'),
+                        label: t(l, 'commands.quote.effects.brightness.name'),
+                        description: t(l, 'commands.quote.effects.brightness.description'),
+                        disabled: true,
+                      },
+                      {
+                        type: ComponentType.MenuActionItem,
+                        custom_id: 'pixelate',
+                        emoji: toComponentEmoji('Pixelate'),
+                        label: t(l, 'commands.quote.effects.pixelate.name'),
+                        description: t(l, 'commands.quote.effects.pixelate.description'),
+                        disabled: true,
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+        flags: MessageFlags.IsComponentsV2,
+      })
     })
   },
 })

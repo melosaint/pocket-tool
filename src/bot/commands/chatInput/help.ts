@@ -570,82 +570,80 @@ createApplicationCommand({
     })
 
     collector.once('end', () => {
-      void client.api.interactions
-        .respond(interaction.application_id, interaction.id, interaction.token, {
-          components: [
-            {
-              type: ComponentType.Container,
-              components: [
-                {
-                  type: ComponentType.Section,
-                  components: [
-                    {
-                      type: ComponentType.TextDisplay,
-                      content: query
-                        ? `## ${emoji('Slash')} ${t(l, 'commands.help.browser_results', { query })}`
-                        : `## ${emoji('Slash')} ${t(l, 'commands.help.browser')}`,
-                    },
-                  ],
-                  accessory: {
+      void client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+        components: [
+          {
+            type: ComponentType.Container,
+            components: [
+              {
+                type: ComponentType.Section,
+                components: [
+                  {
+                    type: ComponentType.TextDisplay,
+                    content: query
+                      ? `## ${emoji('Slash')} ${t(l, 'commands.help.browser_results', { query })}`
+                      : `## ${emoji('Slash')} ${t(l, 'commands.help.browser')}`,
+                  },
+                ],
+                accessory: {
+                  type: ComponentType.Button,
+                  custom_id: 'commands-browser',
+                  emoji: toComponentEmoji('Search'),
+                  style: ButtonStyle.Secondary,
+                  disabled: true,
+                },
+              },
+            ],
+          },
+          {
+            type: ComponentType.Container,
+            components: [
+              {
+                type: ComponentType.TextDisplay,
+                content: result,
+              },
+              {
+                type: ComponentType.Separator,
+              },
+              {
+                type: ComponentType.TextDisplay,
+                content: t(l, 'commands.help.page', { page: pages.pointer + 1, total: pages.length }),
+              },
+              {
+                type: ComponentType.ActionRow,
+                components: [
+                  {
                     type: ComponentType.Button,
-                    custom_id: 'commands-browser',
-                    emoji: toComponentEmoji('Search'),
+                    custom_id: 'commands-prev',
+                    emoji: toComponentEmoji('Previous'),
                     style: ButtonStyle.Secondary,
                     disabled: true,
                   },
-                },
-              ],
-            },
-            {
-              type: ComponentType.Container,
-              components: [
-                {
-                  type: ComponentType.TextDisplay,
-                  content: result,
-                },
-                {
-                  type: ComponentType.Separator,
-                },
-                {
-                  type: ComponentType.TextDisplay,
-                  content: t(l, 'commands.help.page', { page: pages.pointer + 1, total: pages.length }),
-                },
-                {
-                  type: ComponentType.ActionRow,
-                  components: [
-                    {
-                      type: ComponentType.Button,
-                      custom_id: 'commands-prev',
-                      emoji: toComponentEmoji('Previous'),
-                      style: ButtonStyle.Secondary,
-                      disabled: true,
-                    },
-                    ...(query
-                      ? ([
-                          {
-                            type: ComponentType.Button,
-                            custom_id: 'commands-back',
-                            emoji: toComponentEmoji('Home'),
-                            style: ButtonStyle.Secondary,
-                            disabled: true,
-                          },
-                        ] satisfies APIComponentInActionRow[])
-                      : []),
-                    {
-                      type: ComponentType.Button,
-                      custom_id: 'commands-next',
-                      emoji: toComponentEmoji('Next'),
-                      style: ButtonStyle.Secondary,
-                      disabled: true,
-                    },
-                  ],
-                },
-              ],
-            },
-          ],
-          flags: MessageFlags.IsComponentsV2,
-        })
-        .catch(() => null)
+                  ...(query
+                    ? ([
+                        {
+                          type: ComponentType.Button,
+                          custom_id: 'commands-back',
+                          emoji: toComponentEmoji('Home'),
+                          style: ButtonStyle.Secondary,
+                          disabled: true,
+                        },
+                      ] satisfies APIComponentInActionRow[])
+                    : []),
+                  {
+                    type: ComponentType.Button,
+                    custom_id: 'commands-next',
+                    emoji: toComponentEmoji('Next'),
+                    style: ButtonStyle.Secondary,
+                    disabled: true,
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+        flags: MessageFlags.IsComponentsV2,
+      })
     })
   },
 })
