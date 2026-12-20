@@ -199,16 +199,22 @@ try {
   console.error('An error occurred while connecting to the gateway:', error)
 }
 
-function votePrompt<T extends { components?: any[] }>(body: T): T {
+function votePrompt<T extends { components?: any[]; content?: string }>(body: T): T {
   if (Math.random() >= 0.33) return body
 
-  body.components = [
-    {
-      type: ComponentType.TextDisplay,
-      content: `-# ${emoji('Topgg')} Consider voting for us on **[Top.gg!](<https://top.gg/bot/1489362526880796903>)**`,
-    },
-    ...(body.components ?? []),
-  ]
+  const isComponentsV2 = ((body as any).flags ?? 0) & MessageFlags.IsComponentsV2
+
+  if (isComponentsV2) {
+    body.components = [
+      {
+        type: ComponentType.TextDisplay,
+        content: `-# ${emoji('Topgg')} Consider voting for us on **[Top.gg!](https://top.gg/bot/1489362526880796903)**`,
+      },
+      ...(body.components ?? []),
+    ]
+  } else {
+    body.content = `${`-# ${emoji('Topgg')} Consider voting for us on **[Top.gg!](https://top.gg/bot/1489362526880796903)**`}\n${body.content ?? ''}`
+  }
 
   return body
 }
