@@ -1,5 +1,7 @@
+// gotta rewrite this at some point xd
+
 import { createCanvas, GlobalFonts, loadImage, type SKRSContext2D } from '@napi-rs/canvas'
-import { isHex, type Hexadecimal } from '@tolga1452/toolbox.js'
+import { convertToRgb, isHex, type Hexadecimal } from '@tolga1452/toolbox.js'
 import sharp from 'sharp'
 import emojiRegex from 'emoji-regex'
 import { makeRequest } from './request'
@@ -214,57 +216,6 @@ export const FONT_SIZES = {
   },
 } as const
 
-export const CARD_COLORS = {
-  auto: {
-    label: 'Automatic',
-    description: 'Matches the selected layout',
-    value: 'auto',
-    emoji: 'Auto',
-  },
-  pearl: {
-    label: 'Pearl',
-    description: 'Soft white',
-    value: '#f7f3ec',
-    emoji: 'Pearl',
-  },
-  ink: {
-    label: 'Ink',
-    description: 'Deep near-black',
-    value: '#16161a',
-    emoji: 'Ink',
-  },
-  rose: {
-    label: 'Rose',
-    description: 'Warm muted pink',
-    value: '#ffb4c8',
-    emoji: 'Rose',
-  },
-  sky: {
-    label: 'Electric Sky',
-    description: 'Bright cool blue',
-    value: '#8bd5ff',
-    emoji: 'ElectricSky',
-  },
-  citrus: {
-    label: 'Citrus',
-    description: 'Fresh golden yellow',
-    value: '#ffd76a',
-    emoji: 'Citrus',
-  },
-  mint: {
-    label: 'Mint',
-    description: 'Soft vivid green',
-    value: '#9fffc5',
-    emoji: 'Mint',
-  },
-  violet: {
-    label: 'Violet',
-    description: 'Dreamy lavender',
-    value: '#c9b6ff',
-    emoji: 'Violet',
-  },
-} as const
-
 export const CARD_EFFECTS = {
   'full-bleed': {
     label: 'Full-Bleed Split',
@@ -333,7 +284,6 @@ export const CARD_EFFECTS = {
 
 export type FontKey = keyof typeof CARD_FONTS
 export type FontSizeKey = keyof typeof FONT_SIZES
-export type ColorKey = keyof typeof CARD_COLORS
 export type EffectKey = keyof typeof CARD_EFFECTS
 export type Layout = (typeof CARD_EFFECTS)[EffectKey]['layout']
 export type Effect = (typeof CARD_EFFECTS)[EffectKey]['effect']
@@ -344,7 +294,8 @@ export type CardOptions = {
   mention: string
   font: FontKey
   fontSize: FontSizeKey | number
-  color: ColorKey | Hexadecimal
+  fontColor?: Hexadecimal
+  color?: Hexadecimal
   effects: EffectKey[]
 }
 
@@ -400,13 +351,12 @@ export async function renderQuoteCard(options: RenderQuoteCardOptions): Promise<
   ctx.imageSmoothingEnabled = true
   ctx.imageSmoothingQuality = 'high'
 
-  const area = drawLayout(ctx, layout, effects, avatar)
-  await drawQuote(ctx, options, area, resolveTextColor(options.color), emojis, stickers)
+  const area = drawLayout(ctx, layout, effects, avatar, options.color)
+  await drawQuote(ctx, options, area, resolveTextColor(options.fontColor), emojis, stickers)
 
   if (!effects.has('remove-watermark')) drawBrandMark(ctx)
 
   const frame = await canvas.encode('png')
-
   const image = sharp(frame).resize(WIDTH, HEIGHT)
 
   if (effects.has('gif')) return image.gif().toBuffer()
@@ -414,8 +364,14 @@ export async function renderQuoteCard(options: RenderQuoteCardOptions): Promise<
   return image.png().toBuffer()
 }
 
-function drawLayout(ctx: SKRSContext2D, layout: Layout, effects: ReadonlySet<Effect>, avatar?: LoadedImage): TextArea {
-  ctx.fillStyle = '#000000'
+function drawLayout(
+  ctx: SKRSContext2D,
+  layout: Layout,
+  effects: ReadonlySet<Effect>,
+  avatar?: LoadedImage,
+  backgroundColor: Hexadecimal = '#000000',
+): TextArea {
+  ctx.fillStyle = backgroundColor
   ctx.fillRect(0, 0, WIDTH, HEIGHT)
 
   if (layout === 'full-bleed') {
@@ -442,27 +398,36 @@ function drawLayout(ctx: SKRSContext2D, layout: Layout, effects: ReadonlySet<Eff
     return { x: 69, y: 197, width: 402, height: 188, align: 'left', vertical: 'middle' }
   }
 
-  drawSplitAvatar(ctx, avatar, effects)
+  drawSplitAvatar(ctx, avatar, effects, backgroundColor)
 
   return { x: 445, y: 55, width: 330, height: 340, align: 'center', vertical: 'middle' }
 }
 
-function drawSplitAvatar(ctx: SKRSContext2D, avatar: LoadedImage | undefined, effects: ReadonlySet<Effect>): void {
+function drawSplitAvatar(
+  ctx: SKRSContext2D,
+  avatar: LoadedImage | undefined,
+  effects: ReadonlySet<Effect>,
+  backgroundColor: Hexadecimal,
+): void {
   const panelWidth = 420
 
   if (avatar) drawImageCover(ctx, avatar, 0, 0, panelWidth, HEIGHT, effects)
   else drawFallbackAvatar(ctx, 0, 0, panelWidth, HEIGHT)
 
   const fadeStart = 255
+
+  const [red, green, blue] = convertToRgb(backgroundColor)
+
   const fade = ctx.createLinearGradient(fadeStart, 0, panelWidth, 0)
-  fade.addColorStop(0, 'rgba(0,0,0,0)')
-  fade.addColorStop(0.18, 'rgba(0,0,0,.025)')
-  fade.addColorStop(0.36, 'rgba(0,0,0,.1)')
-  fade.addColorStop(0.54, 'rgba(0,0,0,.28)')
-  fade.addColorStop(0.7, 'rgba(0,0,0,.56)')
-  fade.addColorStop(0.84, 'rgba(0,0,0,.82)')
-  fade.addColorStop(0.94, 'rgba(0,0,0,.96)')
-  fade.addColorStop(1, '#000')
+
+  fade.addColorStop(0, `rgba(${red}, ${green}, ${blue}, 0)`)
+  fade.addColorStop(0.18, `rgba(${red}, ${green}, ${blue}, 0.025)`)
+  fade.addColorStop(0.36, `rgba(${red}, ${green}, ${blue}, 0.1)`)
+  fade.addColorStop(0.54, `rgba(${red}, ${green}, ${blue}, 0.28)`)
+  fade.addColorStop(0.7, `rgba(${red}, ${green}, ${blue}, 0.56)`)
+  fade.addColorStop(0.84, `rgba(${red}, ${green}, ${blue}, 0.82)`)
+  fade.addColorStop(0.94, `rgba(${red}, ${green}, ${blue}, 0.96)`)
+  fade.addColorStop(1, backgroundColor)
 
   ctx.fillStyle = fade
   ctx.fillRect(fadeStart, 0, panelWidth - fadeStart, HEIGHT)
@@ -964,16 +929,12 @@ function drawBrandMark(ctx: SKRSContext2D): void {
   ctx.restore()
 }
 
-function resolveTextColor(color: ColorKey | Hexadecimal): string {
-  if (isHex(color)) return color
-
-  return color === 'auto' ? '#f5f5f5' : CARD_COLORS[color].value
+function resolveTextColor(color?: Hexadecimal): string {
+  return color ?? '#f5f5f5'
 }
 
-export function resolveColorPickerValue(color: ColorKey | Hexadecimal): number {
-  const value = isHex(color) ? color : CARD_COLORS[color].value === 'auto' ? '#f5f5f5' : CARD_COLORS[color].value
-
-  return Number.parseInt(value.replace('#', ''), 16)
+export function resolveColorPickerValue(color?: Hexadecimal): number {
+  return Number.parseInt(resolveTextColor(color).slice(1), 16)
 }
 
 function getTwemojiUrl(emoji: string): string {

@@ -176,7 +176,8 @@
         },
         "color": {
           "title": "Personalización del color",
-          "label": "Selecciona el color del texto"
+          "text_label": "Selecciona el color del texto",
+          "card_label": "Selecciona el color de la tarjeta"
         }
       }
     },

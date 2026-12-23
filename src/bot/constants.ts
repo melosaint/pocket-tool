@@ -25,7 +25,6 @@ export enum Emoji {
   Search = '<:search:1535622633058598942>',
   CustomFontSize = '<:custom_font_size:1543070826881089737>',
   CustomColor = '<:custom_color:1543070858380054548>',
-  Auto = '<:auto:1543217554674155571>',
   Topgg = '<:topgg:1545150926694649978>',
   Trash = '<:trash:1548282081640054934>',
   Person = '<:person:1551734721854177332>',
@@ -79,6 +78,7 @@ export enum Emoji {
   Pixelate = '<:pixelate:1543214158731022357>',
   Flop = '<:flop:1548286809589415956>',
   Color = '<:color:1583457813328568540>',
+  Layout = '<:layout:1585320704642130071>',
 }
 
 export const MESSAGE_BLOCK_REASONS = {

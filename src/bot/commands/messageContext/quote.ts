@@ -13,7 +13,7 @@ import {
 } from '@discordjs/core'
 import createApplicationCommand from '../../../builders/command'
 import { cdn, emoji, hyperlink } from '../../../utils/markdown'
-import { type ColorKey, type EffectKey, type FontKey, type FontSizeKey } from '../../../utils/card'
+import type { EffectKey, FontKey, FontSizeKey } from '../../../utils/card'
 import { Collection } from '@discordjs/collection'
 import { makeRequest } from '../../../utils/request'
 import { RequestMethod, ResponseType } from '../../../types/types'
@@ -25,8 +25,9 @@ import { getInteractionCollectorDeadline } from '../../../builders/collector'
 type Session = {
   avatar: Buffer
   font: FontKey
-  fontSize: FontSizeKey | number
-  color: ColorKey | Hexadecimal
+  fontSize: FontSizeKey
+  fontColor?: Hexadecimal
+  color?: Hexadecimal
   effects: EffectKey[]
   content: string
   emojis: Record<string, Buffer>
@@ -107,7 +108,8 @@ createApplicationCommand({
       avatar,
       font: 'modern',
       fontSize: 'auto',
-      color: 'auto',
+      fontColor: '#f5f5f5',
+      color: '#000000',
       effects: [],
       content: quote.content,
       emojis: quote.emojis,
@@ -127,6 +129,7 @@ createApplicationCommand({
       mention: `@${message.author.username}`,
       font: session.font,
       fontSize: session.fontSize,
+      fontColor: session.fontColor,
       color: session.color,
       effects: session.effects,
     })
@@ -169,7 +172,7 @@ createApplicationCommand({
               {
                 type: ComponentType.Button,
                 custom_id: 'layout',
-                emoji: toComponentEmoji('Auto'),
+                emoji: toComponentEmoji('Layout'),
                 style: ButtonStyle.Secondary,
               },
               {
@@ -308,10 +311,19 @@ createApplicationCommand({
             components: [
               {
                 type: ComponentType.Label,
-                label: t(l, 'commands.quote.modals.color.label'),
+                label: t(l, 'commands.quote.modals.color.text_label'),
                 component: {
                   type: ComponentType.ColorPicker,
                   custom_id: 'color_picker',
+                  default: resolveColorPickerValue(session.fontColor),
+                },
+              },
+              {
+                type: ComponentType.Label,
+                label: t(l, 'commands.quote.modals.color.card_label'),
+                component: {
+                  type: ComponentType.ColorPicker,
+                  custom_id: 'card_color_picker',
                   default: resolveColorPickerValue(session.color),
                 },
               },
@@ -337,6 +349,7 @@ createApplicationCommand({
             mention: `@${message.author.username}`,
             font: session.font,
             fontSize: session.fontSize,
+            fontColor: session.fontColor,
             color: session.color,
             effects: session.effects,
           })
@@ -375,7 +388,7 @@ createApplicationCommand({
                   {
                     type: ComponentType.Button,
                     custom_id: 'layout',
-                    emoji: toComponentEmoji('Auto'),
+                    emoji: toComponentEmoji('Layout'),
                     style: ButtonStyle.Secondary,
                   },
                   {
@@ -454,13 +467,14 @@ createApplicationCommand({
 
           card = await renderQuoteCard({
             avatar: session.avatar,
-            quote: quote.content,
-            emojis: quote.emojis,
-            stickers: quote.stickers,
+            quote: session.content,
+            emojis: session.emojis,
+            stickers: session.stickers,
             credit: message.author.global_name ?? message.author.username,
             mention: `@${message.author.username}`,
             font: session.font,
             fontSize: session.fontSize,
+            fontColor: session.fontColor,
             color: session.color,
             effects: session.effects,
           })
@@ -499,7 +513,7 @@ createApplicationCommand({
                   {
                     type: ComponentType.Button,
                     custom_id: 'layout',
-                    emoji: toComponentEmoji('Auto'),
+                    emoji: toComponentEmoji('Layout'),
                     style: ButtonStyle.Secondary,
                   },
                   {
@@ -578,13 +592,14 @@ createApplicationCommand({
 
           card = await renderQuoteCard({
             avatar: session.avatar,
-            quote: quote.content,
-            emojis: quote.emojis,
-            stickers: quote.stickers,
+            quote: session.content,
+            emojis: session.emojis,
+            stickers: session.stickers,
             credit: message.author.global_name ?? message.author.username,
             mention: `@${message.author.username}`,
             font: session.font,
             fontSize: session.fontSize,
+            fontColor: session.fontColor,
             color: session.color,
             effects: session.effects,
           })
@@ -623,7 +638,7 @@ createApplicationCommand({
                   {
                     type: ComponentType.Button,
                     custom_id: 'layout',
-                    emoji: toComponentEmoji('Auto'),
+                    emoji: toComponentEmoji('Layout'),
                     style: ButtonStyle.Secondary,
                   },
                   {
@@ -702,13 +717,14 @@ createApplicationCommand({
 
           card = await renderQuoteCard({
             avatar: session.avatar,
-            quote: quote.content,
-            emojis: quote.emojis,
-            stickers: quote.stickers,
+            quote: session.content,
+            emojis: session.emojis,
+            stickers: session.stickers,
             credit: message.author.global_name ?? message.author.username,
             mention: `@${message.author.username}`,
             font: session.font,
             fontSize: session.fontSize,
+            fontColor: session.fontColor,
             color: session.color,
             effects: session.effects,
           })
@@ -747,7 +763,7 @@ createApplicationCommand({
                   {
                     type: ComponentType.Button,
                     custom_id: 'layout',
-                    emoji: toComponentEmoji('Auto'),
+                    emoji: toComponentEmoji('Layout'),
                     style: ButtonStyle.Secondary,
                   },
                   {
@@ -825,13 +841,14 @@ createApplicationCommand({
 
           card = await renderQuoteCard({
             avatar: session.avatar,
-            quote: quote.content,
-            emojis: quote.emojis,
-            stickers: quote.stickers,
+            quote: session.content,
+            emojis: session.emojis,
+            stickers: session.stickers,
             credit: message.author.global_name ?? message.author.username,
             mention: `@${message.author.username}`,
             font: session.font,
             fontSize: session.fontSize,
+            fontColor: session.fontColor,
             color: session.color,
             effects: session.effects,
           })
@@ -870,7 +887,7 @@ createApplicationCommand({
                   {
                     type: ComponentType.Button,
                     custom_id: 'layout',
-                    emoji: toComponentEmoji('Auto'),
+                    emoji: toComponentEmoji('Layout'),
                     style: ButtonStyle.Secondary,
                   },
                   {
@@ -948,13 +965,14 @@ createApplicationCommand({
 
           card = await renderQuoteCard({
             avatar: session.avatar,
-            quote: quote.content,
-            emojis: quote.emojis,
-            stickers: quote.stickers,
+            quote: session.content,
+            emojis: session.emojis,
+            stickers: session.stickers,
             credit: message.author.global_name ?? message.author.username,
             mention: `@${message.author.username}`,
             font: session.font,
             fontSize: session.fontSize,
+            fontColor: session.fontColor,
             color: session.color,
             effects: session.effects,
           })
@@ -993,7 +1011,7 @@ createApplicationCommand({
                   {
                     type: ComponentType.Button,
                     custom_id: 'layout',
-                    emoji: toComponentEmoji('Auto'),
+                    emoji: toComponentEmoji('Layout'),
                     style: ButtonStyle.Secondary,
                   },
                   {
@@ -1072,13 +1090,14 @@ createApplicationCommand({
 
           card = await renderQuoteCard({
             avatar: session.avatar,
-            quote: quote.content,
-            emojis: quote.emojis,
-            stickers: quote.stickers,
+            quote: session.content,
+            emojis: session.emojis,
+            stickers: session.stickers,
             credit: message.author.global_name ?? message.author.username,
             mention: `@${message.author.username}`,
             font: session.font,
             fontSize: session.fontSize,
+            fontColor: session.fontColor,
             color: session.color,
             effects: session.effects,
           })
@@ -1117,7 +1136,7 @@ createApplicationCommand({
                   {
                     type: ComponentType.Button,
                     custom_id: 'layout',
-                    emoji: toComponentEmoji('Auto'),
+                    emoji: toComponentEmoji('Layout'),
                     style: ButtonStyle.Secondary,
                   },
                   {
@@ -1205,6 +1224,7 @@ createApplicationCommand({
             mention: `@${message.author.username}`,
             font: session.font,
             fontSize: session.fontSize,
+            fontColor: session.fontColor,
             color: session.color,
             effects: session.effects,
           })
@@ -1243,7 +1263,7 @@ createApplicationCommand({
                   {
                     type: ComponentType.Button,
                     custom_id: 'layout',
-                    emoji: toComponentEmoji('Auto'),
+                    emoji: toComponentEmoji('Layout'),
                     style: ButtonStyle.Secondary,
                   },
                   {
@@ -1316,8 +1336,11 @@ createApplicationCommand({
           await client.api.interactions.deferMessageUpdate(i.id, i.token)
 
           // @ts-ignore
-          const color = (i as APIModalSubmitInteraction).data.components[0].component.value
+          const fontColor = (i as APIModalSubmitInteraction).data.components[0].component.value
+          // @ts-ignore
+          const color = (i as APIModalSubmitInteraction).data.components[1].component.value
 
+          session.fontColor = convertToHex(fontColor)
           session.color = convertToHex(color)
 
           card = await renderQuoteCard({
@@ -1329,6 +1352,7 @@ createApplicationCommand({
             mention: `@${message.author.username}`,
             font: session.font,
             fontSize: session.fontSize,
+            fontColor: session.fontColor,
             color: session.color,
             effects: session.effects,
           })
@@ -1367,7 +1391,7 @@ createApplicationCommand({
                   {
                     type: ComponentType.Button,
                     custom_id: 'layout',
-                    emoji: toComponentEmoji('Auto'),
+                    emoji: toComponentEmoji('Layout'),
                     style: ButtonStyle.Secondary,
                   },
                   {
@@ -1476,7 +1500,7 @@ createApplicationCommand({
               {
                 type: ComponentType.Button,
                 custom_id: 'layout',
-                emoji: toComponentEmoji('Auto'),
+                emoji: toComponentEmoji('Layout'),
                 style: ButtonStyle.Secondary,
                 disabled: true,
               },
