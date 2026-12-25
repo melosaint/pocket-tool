@@ -1,5 +1,18 @@
 {
   "commands": {
+    "8ball": {
+      "responses": {
+        "positive_1": "Hell yeah!",
+        "positive_2": "Bet on it.",
+        "positive_3": "100% dude.",
+        "neutral_1": "Uhh... maybe?",
+        "neutral_2": "I'm not sure, tbh.",
+        "neutral_3": "The plot is unclear.",
+        "negative_1": "No way.",
+        "negative_2": "I don't think so.",
+        "negative_3": "Don't even try."
+      }
+    },
     "credits": {
       "development": {
         "title": "-# **Development:**",
@@ -191,7 +204,7 @@
   "events": {
     "interaction_create": {
       "cooldown": "Please wait! You're on cooldown for {command}. You can use this command again {timestamp}.",
-      "blocked": "{command} was blocked due to {article}. Please try again with **ephemeral** enabled.",
+      "blocked": "Your command response has been made ephemeral due to {reason}.",
       "error": {
         "text": "{error}\n-# If you believe this is a bug, please report it in our **{support}**",
         "support": "support server."

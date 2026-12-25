@@ -29,6 +29,7 @@ import { getShardMemory, handleShardMemoryResponse } from '../utils/shard'
 import { join } from 'path'
 import { emoji, hyperlink } from '../utils/markdown'
 import { MESSAGE_BLOCK_REASONS } from './constants'
+import { t } from '../utils/localization'
 
 process.on('uncaughtException', console.error)
 process.on('unhandledRejection', console.error)
@@ -219,7 +220,7 @@ function votePrompt<T extends { components?: any[]; content?: string }>(body: T)
   return body
 }
 
-client.api.interactions.respond = (async (applicationId, interactionId, interactionToken, body, messageId, options) => {
+client.api.interactions.respond = (async (interaction, body) => {
   const isComponentsV2 = ((body.flags ?? 0) & MessageFlags.IsComponentsV2) !== 0
   const isVoiceMessage = ((body.flags ?? 0) & MessageFlags.IsVoiceMessage) !== 0
 
@@ -227,19 +228,21 @@ client.api.interactions.respond = (async (applicationId, interactionId, interact
 
   if (!isVoiceMessage) votePrompt(body)
 
-  const original = await client.api.interactions.getOriginalReply(applicationId, interactionToken).catch(() => null)
+  const original = await client.api.interactions
+    .getOriginalReply(interaction.application_id, interaction.token)
+    .catch(() => null)
 
   try {
     return original
-      ? await client.api.interactions.editReply(applicationId, interactionToken, body, messageId, options)
-      : (await client.api.interactions.reply(interactionId, interactionToken, body, options))!.resource!.message
+      ? await client.api.interactions.editReply(interaction.application_id, interaction.token, body)
+      : (await client.api.interactions.reply(interaction.id, interaction.token, body))!.resource!.message
   } catch (error) {
     const code = (error as any)?.code
     const blocked = MESSAGE_BLOCK_REASONS[code as keyof typeof MESSAGE_BLOCK_REASONS]
 
     if (!blocked) throw error
 
-    await client.api.interactions.deleteReply(applicationId, interactionToken).catch(() => null)
+    await client.api.interactions.deleteReply(interaction.application_id, interaction.token).catch(() => null)
 
     body.flags = (body.flags ?? 0) | MessageFlags.Ephemeral
 
@@ -252,15 +255,15 @@ client.api.interactions.respond = (async (applicationId, interactionId, interact
           components: [
             {
               type: ComponentType.TextDisplay,
-              content: `-# ${emoji('Exclamation')} Your command response has been made ephemeral due to ${hyperlink(blocked.article, blocked.reason)}.`,
+              content: `-# ${emoji('Exclamation')} ${t(interaction.locale, 'events.interaction_create.blocked', { hyperlink: hyperlink(blocked.article, blocked.reason) })}.`,
             },
           ],
         })
       } else {
-        body.content = `-# ${emoji('Exclamation')} Your command response has been made ephemeral due to ${hyperlink(blocked.article, blocked.reason)}.\n\n${body.content ?? ''}`
+        body.content = `-# ${emoji('Exclamation')} ${t(interaction.locale, 'events.interaction_create.blocked', { hyperlink: hyperlink(blocked.article, blocked.reason) })}.`
       }
     }
 
-    return await client.api.interactions.followUp(applicationId, interactionToken, body, options)
+    return await client.api.interactions.followUp(interaction.application_id, interaction.token, body)
   }
 }) as typeof client.api.interactions.respond

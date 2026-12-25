@@ -1,6 +1,6 @@
 import type { Collection } from '@discordjs/collection'
-import type { Collector, CollectorOptions, GatewayShard } from './types'
-import type { APIMessage, Snowflake } from '@discordjs/core'
+import type { Collector, CollectorOptions, GatewayShard, Interaction, InteractionResponseBody } from './types'
+import type { APIBaseInteraction, APIMessage, Snowflake } from '@discordjs/core'
 import type {
   CreateInteractionFollowUpResponseOptions,
   CreateInteractionResponseOptions,
@@ -16,19 +16,7 @@ declare module '@discordjs/core' {
 
   interface InteractionsAPI {
     createCollector<Type>(options: CollectorOptions<Type>): Collector<Type>
-    respond(
-      applicationId: Snowflake,
-      interactionId: Snowflake,
-      interactionToken: string,
-      body:
-        | (CreateInteractionResponseOptions & {
-            with_response: true
-          })
-        | EditInteractionResponseOptions
-        | CreateInteractionFollowUpResponseOptions,
-      messageId?: Snowflake | '@original',
-      { signal }?: Pick<RequestData, 'signal'>,
-    ): Promise<APIMessage>
+    respond(interaction: APIBaseInteraction, body: InteractionResponseBody): Promise<APIMessage>
   }
 }
 

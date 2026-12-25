@@ -93,7 +93,7 @@ async function handleApplicationCommand(interaction: APIApplicationCommandIntera
       )
 
       if (expiration) {
-        await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+        await client.api.interactions.respond(interaction, {
           components: [
             {
               type: ComponentType.Container,
@@ -120,7 +120,7 @@ async function handleApplicationCommand(interaction: APIApplicationCommandIntera
       } catch (error) {
         console.error(`Command ${interaction.data.name} encountered an error:`, error)
 
-        await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+        await client.api.interactions.respond(interaction, {
           components: [
             {
               type: ComponentType.Container,
@@ -158,7 +158,7 @@ async function handleApplicationCommand(interaction: APIApplicationCommandIntera
       )
 
       if (expiration) {
-        await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+        await client.api.interactions.respond(interaction, {
           components: [
             {
               type: ComponentType.Container,
@@ -181,7 +181,7 @@ async function handleApplicationCommand(interaction: APIApplicationCommandIntera
       } catch (error) {
         console.error(`Command ${interaction.data.name} encountered an error:`, error)
 
-        await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+        await client.api.interactions.respond(interaction, {
           components: [
             {
               type: ComponentType.Container,
@@ -219,7 +219,7 @@ async function handleApplicationCommand(interaction: APIApplicationCommandIntera
       )
 
       if (expiration) {
-        await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+        await client.api.interactions.respond(interaction, {
           components: [
             {
               type: ComponentType.Container,
@@ -242,7 +242,7 @@ async function handleApplicationCommand(interaction: APIApplicationCommandIntera
       } catch (error) {
         console.error(`Command ${interaction.data.name} encountered an error:`, error)
 
-        await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+        await client.api.interactions.respond(interaction, {
           components: [
             {
               type: ComponentType.Container,

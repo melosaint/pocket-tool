@@ -1,5 +1,18 @@
 {
   "commands": {
+    "8ball": {
+      "responses": {
+        "positive_1": "Com certeza!",
+        "positive_2": "Pode apostar.",
+        "positive_3": "100% de certeza, mano.",
+        "neutral_1": "Hmm... talvez?",
+        "neutral_2": "Não tenho certeza, sinceramente.",
+        "neutral_3": "A história está confusa.",
+        "negative_1": "Nem pensar.",
+        "negative_2": "Acho que não.",
+        "negative_3": "É melhor nem tentar."
+      }
+    },
     "credits": {
       "development": {
         "title": "-# **Desenvolvimento:**",
@@ -192,7 +205,7 @@
   "events": {
     "interaction_create": {
       "cooldown": "Aguarde! Você está em tempo de espera para {command}. Você poderá usar este comando novamente {timestamp}.",
-      "blocked": "{command} foi bloqueado devido a {article}. Tente novamente com a opção **efêmero** ativada.",
+      "blocked": "A resposta do seu comando foi enviada de forma efêmera devido a {reason}.",
       "error": {
         "text": "{error}\n-# Se você acredita que isso é um bug, informe em nosso **{support}**",
         "support": "servidor de suporte."

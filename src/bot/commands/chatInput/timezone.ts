@@ -72,7 +72,7 @@ createApplicationCommand({
     const { timezone } = options
 
     if (!supportedTimezones.has(timezone)) {
-      await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+      await client.api.interactions.respond(interaction, {
         components: [
           {
             type: ComponentType.Container,
@@ -104,7 +104,7 @@ createApplicationCommand({
       hour12: false,
     })}`
 
-    await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+    await client.api.interactions.respond(interaction, {
       components: [
         {
           type: ComponentType.Container,

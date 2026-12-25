@@ -50,7 +50,7 @@ createApplicationCommand({
 
     const formatted = typeof value === 'string' ? value : util.inspect(value)
 
-    await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+    await client.api.interactions.respond(interaction, {
       components: [
         {
           type: ComponentType.Container,

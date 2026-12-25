@@ -1,5 +1,18 @@
 {
   "commands": {
+    "8ball": {
+      "responses": {
+        "positive_1": "¡Claro que sí!",
+        "positive_2": "Puedes apostarlo.",
+        "positive_3": "100%, tío.",
+        "neutral_1": "Mmm... ¿quizás?",
+        "neutral_2": "No estoy seguro, la verdad.",
+        "neutral_3": "La trama no está clara.",
+        "negative_1": "¡Ni de coña!",
+        "negative_2": "No lo creo.",
+        "negative_3": "Ni lo intentes."
+      }
+    },
     "credits": {
       "development": {
         "title": "-# **Desarrollo:**",
@@ -192,7 +205,7 @@
   "events": {
     "interaction_create": {
       "cooldown": "¡Espera! Estás en espera para el comando {command}. Puedes usar el comando de nuevo en {timestamp}.",
-      "blocked": "{command} ha sido bloqueado por {article}. Inténtalo de nuevo con **ephemeral** habilitado.",
+      "blocked": "La respuesta de tu comando se ha enviado de forma efímera debido a {reason}.",
       "error": {
         "text": "{error}\n-# Si crees que esto es un error, repórtalo en nuestro **{support}**",
         "support": "servidor de soporte."

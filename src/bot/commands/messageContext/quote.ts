@@ -51,7 +51,7 @@ createApplicationCommand({
     const message = interaction.data.resolved.messages[interaction.data.target_id]
 
     if (message?.message_snapshots && message.message_snapshots.length > 0) {
-      await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+      await client.api.interactions.respond(interaction, {
         components: [
           {
             type: ComponentType.Container,
@@ -70,7 +70,7 @@ createApplicationCommand({
     }
 
     if (!message || (!message.content.trim() && !message.sticker_items?.length)) {
-      await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+      await client.api.interactions.respond(interaction, {
         components: [
           {
             type: ComponentType.Container,
@@ -134,111 +134,106 @@ createApplicationCommand({
       effects: session.effects,
     })
 
-    const response = await client.api.interactions.respond(
-      interaction.application_id,
-      interaction.id,
-      interaction.token,
-      {
-        components: [
-          {
-            type: ComponentType.TextDisplay,
-            content: `-# ${hyperlink(`https://discord.com/channels/${interaction.guild_id ?? '@me'}/${message.channel_id}/${message.id}`, t(l, 'commands.quote.original'))}`,
-          },
-          {
-            type: ComponentType.MediaGallery,
-            items: [
-              {
-                media: {
-                  url: `attachment://quote.gif`,
+    const response = await client.api.interactions.respond(interaction, {
+      components: [
+        {
+          type: ComponentType.TextDisplay,
+          content: `-# ${hyperlink(`https://discord.com/channels/${interaction.guild_id ?? '@me'}/${message.channel_id}/${message.id}`, t(l, 'commands.quote.original'))}`,
+        },
+        {
+          type: ComponentType.MediaGallery,
+          items: [
+            {
+              media: {
+                url: `attachment://quote.gif`,
+              },
+            },
+          ],
+        },
+        {
+          type: ComponentType.ActionRow,
+          components: [
+            {
+              type: ComponentType.Button,
+              custom_id: 'font',
+              emoji: toComponentEmoji('MPlusRounded'),
+              style: ButtonStyle.Secondary,
+            },
+            {
+              type: ComponentType.Button,
+              custom_id: 'color',
+              emoji: toComponentEmoji('Color'),
+              style: ButtonStyle.Secondary,
+            },
+            {
+              type: ComponentType.Button,
+              custom_id: 'layout',
+              emoji: toComponentEmoji('Layout'),
+              style: ButtonStyle.Secondary,
+            },
+            {
+              type: ComponentType.OverflowMenu,
+              groups: [
+                {
+                  label: t(l, 'commands.quote.effects.title'),
+                  components: [
+                    {
+                      type: ComponentType.MenuActionItem,
+                      custom_id: 'flip',
+                      emoji: toComponentEmoji('Flip'),
+                      label: t(l, 'commands.quote.effects.flip.name'),
+                      description: t(l, 'commands.quote.effects.flip.description'),
+                    },
+                    {
+                      type: ComponentType.MenuActionItem,
+                      custom_id: 'flop',
+                      emoji: toComponentEmoji('Flop'),
+                      label: t(l, 'commands.quote.effects.flop.name'),
+                      description: t(l, 'commands.quote.effects.flop.description'),
+                    },
+                    {
+                      type: ComponentType.MenuActionItem,
+                      custom_id: 'grayscale',
+                      emoji: toComponentEmoji('Grayscale'),
+                      label: t(l, 'commands.quote.effects.grayscale.name'),
+                      description: t(l, 'commands.quote.effects.grayscale.description'),
+                    },
+                    {
+                      type: ComponentType.MenuActionItem,
+                      custom_id: 'blur',
+                      emoji: toComponentEmoji('Blur'),
+                      label: t(l, 'commands.quote.effects.blur.name'),
+                      description: t(l, 'commands.quote.effects.blur.description'),
+                    },
+                    {
+                      type: ComponentType.MenuActionItem,
+                      custom_id: 'brightness',
+                      emoji: toComponentEmoji('BrightnessBoost'),
+                      label: t(l, 'commands.quote.effects.brightness.name'),
+                      description: t(l, 'commands.quote.effects.brightness.description'),
+                    },
+                    {
+                      type: ComponentType.MenuActionItem,
+                      custom_id: 'pixelate',
+                      emoji: toComponentEmoji('Pixelate'),
+                      label: t(l, 'commands.quote.effects.pixelate.name'),
+                      description: t(l, 'commands.quote.effects.pixelate.description'),
+                    },
+                  ],
                 },
-              },
-            ],
-          },
-          {
-            type: ComponentType.ActionRow,
-            components: [
-              {
-                type: ComponentType.Button,
-                custom_id: 'font',
-                emoji: toComponentEmoji('MPlusRounded'),
-                style: ButtonStyle.Secondary,
-              },
-              {
-                type: ComponentType.Button,
-                custom_id: 'color',
-                emoji: toComponentEmoji('Color'),
-                style: ButtonStyle.Secondary,
-              },
-              {
-                type: ComponentType.Button,
-                custom_id: 'layout',
-                emoji: toComponentEmoji('Layout'),
-                style: ButtonStyle.Secondary,
-              },
-              {
-                type: ComponentType.OverflowMenu,
-                groups: [
-                  {
-                    label: t(l, 'commands.quote.effects.title'),
-                    components: [
-                      {
-                        type: ComponentType.MenuActionItem,
-                        custom_id: 'flip',
-                        emoji: toComponentEmoji('Flip'),
-                        label: t(l, 'commands.quote.effects.flip.name'),
-                        description: t(l, 'commands.quote.effects.flip.description'),
-                      },
-                      {
-                        type: ComponentType.MenuActionItem,
-                        custom_id: 'flop',
-                        emoji: toComponentEmoji('Flop'),
-                        label: t(l, 'commands.quote.effects.flop.name'),
-                        description: t(l, 'commands.quote.effects.flop.description'),
-                      },
-                      {
-                        type: ComponentType.MenuActionItem,
-                        custom_id: 'grayscale',
-                        emoji: toComponentEmoji('Grayscale'),
-                        label: t(l, 'commands.quote.effects.grayscale.name'),
-                        description: t(l, 'commands.quote.effects.grayscale.description'),
-                      },
-                      {
-                        type: ComponentType.MenuActionItem,
-                        custom_id: 'blur',
-                        emoji: toComponentEmoji('Blur'),
-                        label: t(l, 'commands.quote.effects.blur.name'),
-                        description: t(l, 'commands.quote.effects.blur.description'),
-                      },
-                      {
-                        type: ComponentType.MenuActionItem,
-                        custom_id: 'brightness',
-                        emoji: toComponentEmoji('BrightnessBoost'),
-                        label: t(l, 'commands.quote.effects.brightness.name'),
-                        description: t(l, 'commands.quote.effects.brightness.description'),
-                      },
-                      {
-                        type: ComponentType.MenuActionItem,
-                        custom_id: 'pixelate',
-                        emoji: toComponentEmoji('Pixelate'),
-                        label: t(l, 'commands.quote.effects.pixelate.name'),
-                        description: t(l, 'commands.quote.effects.pixelate.description'),
-                      },
-                    ],
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-        files: [
-          {
-            name: `quote.gif`,
-            data: card,
-          },
-        ],
-        flags: MessageFlags.IsComponentsV2,
-      },
-    )
+              ],
+            },
+          ],
+        },
+      ],
+      files: [
+        {
+          name: `quote.gif`,
+          data: card,
+        },
+      ],
+      flags: MessageFlags.IsComponentsV2,
+    })
 
     const collector = client.api.interactions.createCollector<
       APIMessageComponentButtonInteraction | APIModalSubmitInteraction | APIMessageComponentSelectMenuInteraction
@@ -354,7 +349,7 @@ createApplicationCommand({
             effects: session.effects,
           })
 
-          await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+          await client.api.interactions.respond(interaction, {
             components: [
               {
                 type: ComponentType.TextDisplay,
@@ -479,7 +474,7 @@ createApplicationCommand({
             effects: session.effects,
           })
 
-          await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+          await client.api.interactions.respond(interaction, {
             components: [
               {
                 type: ComponentType.TextDisplay,
@@ -604,7 +599,7 @@ createApplicationCommand({
             effects: session.effects,
           })
 
-          await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+          await client.api.interactions.respond(interaction, {
             components: [
               {
                 type: ComponentType.TextDisplay,
@@ -729,7 +724,7 @@ createApplicationCommand({
             effects: session.effects,
           })
 
-          await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+          await client.api.interactions.respond(interaction, {
             components: [
               {
                 type: ComponentType.TextDisplay,
@@ -853,7 +848,7 @@ createApplicationCommand({
             effects: session.effects,
           })
 
-          await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+          await client.api.interactions.respond(interaction, {
             components: [
               {
                 type: ComponentType.TextDisplay,
@@ -977,7 +972,7 @@ createApplicationCommand({
             effects: session.effects,
           })
 
-          await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+          await client.api.interactions.respond(interaction, {
             components: [
               {
                 type: ComponentType.TextDisplay,
@@ -1102,7 +1097,7 @@ createApplicationCommand({
             effects: session.effects,
           })
 
-          await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+          await client.api.interactions.respond(interaction, {
             components: [
               {
                 type: ComponentType.TextDisplay,
@@ -1229,7 +1224,7 @@ createApplicationCommand({
             effects: session.effects,
           })
 
-          await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+          await client.api.interactions.respond(interaction, {
             components: [
               {
                 type: ComponentType.TextDisplay,
@@ -1357,7 +1352,7 @@ createApplicationCommand({
             effects: session.effects,
           })
 
-          await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+          await client.api.interactions.respond(interaction, {
             components: [
               {
                 type: ComponentType.TextDisplay,
@@ -1464,7 +1459,7 @@ createApplicationCommand({
     collector.once('end', () => {
       sessions.delete(interaction.token)
 
-      void client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+      void client.api.interactions.respond(interaction, {
         components: [
           {
             type: ComponentType.TextDisplay,

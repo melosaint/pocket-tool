@@ -78,69 +78,64 @@ createApplicationCommand({
       )
       .join('\n\n')
 
-    const response = await client.api.interactions.respond(
-      interaction.application_id,
-      interaction.id,
-      interaction.token,
-      {
-        components: [
-          {
-            type: ComponentType.Container,
-            components: [
-              {
-                type: ComponentType.Section,
-                components: [
-                  {
-                    type: ComponentType.TextDisplay,
-                    content: `## ${emoji('Slash')} ${t(l, 'commands.help.browser')}`,
-                  },
-                ],
-                accessory: {
+    const response = await client.api.interactions.respond(interaction, {
+      components: [
+        {
+          type: ComponentType.Container,
+          components: [
+            {
+              type: ComponentType.Section,
+              components: [
+                {
+                  type: ComponentType.TextDisplay,
+                  content: `## ${emoji('Slash')} ${t(l, 'commands.help.browser')}`,
+                },
+              ],
+              accessory: {
+                type: ComponentType.Button,
+                custom_id: 'commands-browser',
+                emoji: toComponentEmoji('Search'),
+                style: ButtonStyle.Secondary,
+              },
+            },
+          ],
+        },
+        {
+          type: ComponentType.Container,
+          components: [
+            {
+              type: ComponentType.TextDisplay,
+              content: result,
+            },
+            {
+              type: ComponentType.Separator,
+            },
+            {
+              type: ComponentType.TextDisplay,
+              content: t(l, 'commands.help.page', { page: pages.pointer + 1, total: pages.length }),
+            },
+            {
+              type: ComponentType.ActionRow,
+              components: [
+                {
                   type: ComponentType.Button,
-                  custom_id: 'commands-browser',
-                  emoji: toComponentEmoji('Search'),
+                  custom_id: 'commands-prev',
+                  emoji: toComponentEmoji('Previous'),
                   style: ButtonStyle.Secondary,
                 },
-              },
-            ],
-          },
-          {
-            type: ComponentType.Container,
-            components: [
-              {
-                type: ComponentType.TextDisplay,
-                content: result,
-              },
-              {
-                type: ComponentType.Separator,
-              },
-              {
-                type: ComponentType.TextDisplay,
-                content: t(l, 'commands.help.page', { page: pages.pointer + 1, total: pages.length }),
-              },
-              {
-                type: ComponentType.ActionRow,
-                components: [
-                  {
-                    type: ComponentType.Button,
-                    custom_id: 'commands-prev',
-                    emoji: toComponentEmoji('Previous'),
-                    style: ButtonStyle.Secondary,
-                  },
-                  {
-                    type: ComponentType.Button,
-                    custom_id: 'commands-next',
-                    emoji: toComponentEmoji('Next'),
-                    style: ButtonStyle.Secondary,
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-        flags: MessageFlags.IsComponentsV2,
-      },
-    )
+                {
+                  type: ComponentType.Button,
+                  custom_id: 'commands-next',
+                  emoji: toComponentEmoji('Next'),
+                  style: ButtonStyle.Secondary,
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      flags: MessageFlags.IsComponentsV2,
+    })
 
     const collector = client.api.interactions.createCollector<
       APIMessageComponentButtonInteraction | APIModalSubmitInteraction
@@ -182,7 +177,7 @@ createApplicationCommand({
             )
             .join('\n\n')
 
-          await client.api.interactions.respond(i.application_id, i.id, i.token, {
+          await client.api.interactions.respond(i, {
             components: [
               {
                 type: ComponentType.Container,
@@ -271,7 +266,7 @@ createApplicationCommand({
             )
             .join('\n\n')
 
-          await client.api.interactions.respond(i.application_id, i.id, i.token, {
+          await client.api.interactions.respond(i, {
             components: [
               {
                 type: ComponentType.Container,
@@ -421,7 +416,7 @@ createApplicationCommand({
             )
             .join('\n\n')
 
-          await client.api.interactions.respond(i.application_id, i.id, i.token, {
+          await client.api.interactions.respond(i, {
             components: [
               {
                 type: ComponentType.Container,
@@ -505,7 +500,7 @@ createApplicationCommand({
             )
             .join('\n\n')
 
-          await client.api.interactions.respond(i.application_id, i.id, i.token, {
+          await client.api.interactions.respond(i, {
             components: [
               {
                 type: ComponentType.Container,
@@ -570,7 +565,7 @@ createApplicationCommand({
     })
 
     collector.once('end', () => {
-      void client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+      void client.api.interactions.respond(interaction, {
         components: [
           {
             type: ComponentType.Container,

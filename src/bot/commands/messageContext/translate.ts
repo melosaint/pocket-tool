@@ -34,7 +34,7 @@ createApplicationCommand({
     ).trim()
 
     if (!text) {
-      await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+      await client.api.interactions.respond(interaction, {
         components: [
           {
             type: ComponentType.Container,
@@ -86,7 +86,7 @@ createApplicationCommand({
 
     if (!sourceLanguage) throw new Error('Unsupported source language')
 
-    await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+    await client.api.interactions.respond(interaction, {
       components: [
         {
           type: ComponentType.Container,

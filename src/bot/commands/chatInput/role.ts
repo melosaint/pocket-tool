@@ -55,7 +55,7 @@ createApplicationCommand({
     const shownPermissions = permissions.slice(0, 5)
     const extraPermissions = permissions.length - shownPermissions.length
 
-    await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+    await client.api.interactions.respond(interaction, {
       components: [
         {
           type: ComponentType.Container,

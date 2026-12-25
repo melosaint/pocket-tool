@@ -22,6 +22,11 @@ import type {
   GatewayDispatchPayload,
   Client,
 } from '@discordjs/core'
+import type {
+  CreateInteractionFollowUpResponseOptions,
+  CreateInteractionResponseOptions,
+  EditInteractionResponseOptions,
+} from '@discordjs/core/http-only'
 import { EventEmitter } from 'events'
 
 export type Localization = (Partial<Record<keyof LocalizationMap, string>> & { global: string }) | string
@@ -304,3 +309,10 @@ export interface GatewayShard {
   uptime: number
   memory: () => Promise<NodeJS.MemoryUsage>
 }
+
+export type InteractionResponseBody =
+  | (CreateInteractionResponseOptions & {
+      with_response: true
+    })
+  | EditInteractionResponseOptions
+  | CreateInteractionFollowUpResponseOptions

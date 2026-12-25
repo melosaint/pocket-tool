@@ -177,7 +177,7 @@ createApplicationCommand({
     const date = parseDate(time, timezone ?? 'UTC')
 
     if (!date) {
-      await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+      await client.api.interactions.respond(interaction, {
         components: [
           {
             type: ComponentType.Container,
@@ -195,7 +195,7 @@ createApplicationCommand({
       return
     }
 
-    await client.api.interactions.respond(interaction.application_id, interaction.id, interaction.token, {
+    await client.api.interactions.respond(interaction, {
       components: [
         {
           type: ComponentType.TextDisplay,
