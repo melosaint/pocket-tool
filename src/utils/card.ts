@@ -273,13 +273,6 @@ export const CARD_EFFECTS = {
     effect: 'remove-watermark',
     emoji: 'RemoveWatermark',
   },
-  gif: {
-    label: 'GIF',
-    description: 'Export the card as an animated GIF',
-    layout: 'split',
-    effect: 'gif',
-    emoji: 'GIF2',
-  },
 } as const
 
 export type FontKey = keyof typeof CARD_FONTS
@@ -359,9 +352,7 @@ export async function renderQuoteCard(options: RenderQuoteCardOptions): Promise<
   const frame = await canvas.encode('png')
   const image = sharp(frame).resize(WIDTH, HEIGHT)
 
-  if (effects.has('gif')) return image.gif().toBuffer()
-
-  return image.png().toBuffer()
+  return image.gif().toBuffer()
 }
 
 function drawLayout(
