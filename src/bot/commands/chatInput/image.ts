@@ -449,9 +449,9 @@ createApplicationCommand({
         {
           type: ApplicationCommandOptionType.User,
           name: {
-            global: 'target',
-            'pt-BR': 'alvo',
-            'es-ES': 'objetivo',
+            global: 'mention',
+            'pt-BR': 'menção',
+            'es-ES': 'mención',
           },
           description: {
             global: 'The user whose avatar to add a petpet effect to',
@@ -765,18 +765,16 @@ createApplicationCommand({
         ],
       })
     } else if (petpet) {
-      let { target, scope } = petpet
+      let { mention, scope } = petpet
 
-      if (!target) {
-        target = {
-          user: (interaction.user ?? interaction.member?.user)!,
-          member: interaction.member as APIInteractionDataResolvedGuildMember,
-        }
+      mention ??= {
+        user: interaction.user ?? interaction.member?.user!,
+        member: interaction.member as APIInteractionDataResolvedGuildMember,
       }
 
       scope ??= 'global'
 
-      const { user, member } = target
+      const { user, member } = mention
 
       let avatar
 
