@@ -1,4 +1,4 @@
-import { ApplicationCommandOptionType, ApplicationCommandType } from '@discordjs/core'
+import { ApplicationCommandOptionType, ApplicationCommandType, ApplicationIntegrationType, InteractionContextType } from '@discordjs/core'
 import createApplicationCommand from '../../../builders/command'
 import { t } from '../../../utils/localization'
 
@@ -42,6 +42,9 @@ createApplicationCommand({
       required: true,
     },
   ],
+  integrationTypes: [ApplicationIntegrationType.GuildInstall, ApplicationIntegrationType.UserInstall],
+  contexts: [InteractionContextType.BotDM, InteractionContextType.Guild, InteractionContextType.PrivateChannel],
+  cooldown: 3,
   defer: true,
   async run(interaction, option, client) {
     const l = interaction.locale
