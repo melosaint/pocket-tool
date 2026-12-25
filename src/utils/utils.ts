@@ -504,7 +504,7 @@ export function extractTweetId(input: string): string | undefined {
 }
 
 export async function resolveQuoteContent(message: APIMessage) {
-  const content = message.content.trim()
+  const content = stripDiscordMarkdown(message.content.trim())
   const mentions = message.mentions
 
   const customEmojiRegex = /<a?:\w+:(\d+)>/g
@@ -579,15 +579,28 @@ export async function resolveQuoteContent(message: APIMessage) {
   }
 }
 
-export const resolveSnowflake = async (
-  resolvers: (() => Promise<string | null | undefined>)[],
-): Promise<string | null> => {
-  for (const resolver of resolvers) {
-    try {
-      const result = await resolver()
-      if (result) return result
-    } catch {}
-  }
-
-  return null
+export function stripDiscordMarkdown(content: string): string {
+  return (
+    content
+      // codeblock
+      .replace(/```[^\n]*\n?([\s\S]*?)```/g, '$1')
+      // inline code
+      .replace(/`([^`\n]+)`/g, '$1')
+      // hyperlink
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '$1 ($2)')
+      // headers and small text
+      .replace(/^#{1,3}\s+/gm, '')
+      .replace(/^-#\s+/gm, '')
+      // blockquotes
+      .replace(/^>\s?/gm, '')
+      .replace(/^>>>\s?/gm, '')
+      // spoilers
+      .replace(/\|\|([\s\S]+?)\|\|/g, '$1')
+      // bold, italic, underline and strikethrough
+      .replace(/(\*\*\*|___)(.*?)\1/g, '$2')
+      .replace(/(\*\*|__|~~)(.*?)\1/g, '$2')
+      .replace(/([*_])(.*?)\1/g, '$2')
+      // escaped markdown characters
+      .replace(/\\([\\`*_{}\[\]()#+\-.!|>~])/g, '$1')
+  )
 }
