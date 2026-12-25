@@ -1,7 +1,7 @@
 // gotta rewrite this at some point xd
 
 import { createCanvas, GlobalFonts, loadImage, type SKRSContext2D } from '@napi-rs/canvas'
-import { convertToRgb, isHex, type Hexadecimal } from '@tolga1452/toolbox.js'
+import { convertToRgb, type Hexadecimal } from '@tolga1452/toolbox.js'
 import sharp from 'sharp'
 import emojiRegex from 'emoji-regex'
 import { makeRequest } from './request'

@@ -12,6 +12,13 @@ const PETPET_HAND_FRAME_URLS = Array.from(
 )
 
 let defaultPetpetHandFrames: Promise<Buffer[]> | undefined
+const SVG_ENTITIES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  "'": '&apos;',
+  '"': '&quot;',
+}
 
 export type SpeechBubbleOptions = {
   height?: number
@@ -30,12 +37,8 @@ export async function convertToGif(input: Buffer): Promise<Buffer> {
   return sharp(input, { animated: true }).gif().toBuffer()
 }
 
-export async function applySpeechBubble(
-  input: Buffer,
-  options: SpeechBubbleOptions = {},
-  gif = false,
-): Promise<Buffer> {
-  const image = sharp(input, { animated: gif })
+export async function applySpeechBubble(input: Buffer, options: SpeechBubbleOptions = {}): Promise<Buffer> {
+  const image = sharp(input, { animated: true })
 
   const { width, height } = await image.metadata()
 
@@ -75,13 +78,13 @@ export async function applySpeechBubble(
 
   const result = image.composite([{ input: bubble, left: 0, top: 0 }])
 
-  return gif ? result.gif().toBuffer() : result.png().toBuffer()
+  return result.gif().toBuffer()
 }
 
 export async function createPetpetGif(input: Buffer, options: PetpetOptions = {}): Promise<Buffer> {
   const resolution = clampInteger(options.resolution ?? DEFAULT_PETPET_RESOLUTION, 32, 1024, 'resolution')
   const delay = clampInteger(options.delay ?? DEFAULT_PETPET_DELAY, 20, 65_535, 'delay')
-  const handFrames = options.handFrames ? [...options.handFrames] : await loadDefaultPetpetHandFrames()
+  const handFrames = options.handFrames ?? (await loadDefaultPetpetHandFrames())
 
   if (!handFrames.length) throw new Error('At least one petpet hand frame is required')
 
@@ -153,22 +156,12 @@ function clampInteger(value: number, min: number, max: number, name: string): nu
 }
 
 function escapeSvgAttribute(value: string): string {
-  return value.replace(/[&<>'"]/g, character => {
-    const entities: Record<string, string> = {
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      "'": '&apos;',
-      '"': '&quot;',
-    }
-
-    return entities[character]!
-  })
+  return value.replace(/[&<>'"]/g, character => SVG_ENTITIES[character]!)
 }
 
-export async function applyCaption(input: Buffer, caption: string, gif = false): Promise<Buffer> {
+export async function applyCaption(input: Buffer, caption: string): Promise<Buffer> {
   const image = sharp(input, {
-    animated: gif,
+    animated: true,
     limitInputPixels: false,
   })
 
@@ -188,12 +181,7 @@ export async function applyCaption(input: Buffer, caption: string, gif = false):
 
   const maxTextWidth = width - horizontalPadding * 2
 
-  const escapedCaption = caption
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;')
+  const escapedCaption = escapeSvgAttribute(caption)
 
   const charsPerLine = Math.max(1, Math.floor(maxTextWidth / (fontSize * 0.55)))
 
@@ -254,7 +242,7 @@ export async function applyCaption(input: Buffer, caption: string, gif = false):
   `)
 
   if (pages <= 1) {
-    return sharp(input, {
+    const captionedImage = sharp(input, {
       limitInputPixels: false,
     })
       .extend({
@@ -271,25 +259,18 @@ export async function applyCaption(input: Buffer, caption: string, gif = false):
           top: 0,
         },
       ])
-      .png({
-        effort: 10,
-      })
-      .toBuffer()
+
+    return captionedImage.gif().toBuffer()
   }
 
-  if (!gif) {
-    const firstFrame = await sharp(input, {
+  const frames: Buffer[] = []
+
+  for (let page = 0; page < pages; page++) {
+    const captionedFrame = await sharp(input, {
+      page,
       pages: 1,
       limitInputPixels: false,
     })
-      .png({
-        effort: 10,
-      })
-      .toBuffer()
-
-    return sharp(firstFrame, {
-      limitInputPixels: false,
-    })
       .extend({
         top: captionHeight,
         bottom: 0,
@@ -308,43 +289,9 @@ export async function applyCaption(input: Buffer, caption: string, gif = false):
         effort: 10,
       })
       .toBuffer()
+
+    frames.push(captionedFrame)
   }
-
-  const frames = await Promise.all(
-    Array.from({ length: pages }, async (_, page) => {
-      const frame = await sharp(input, {
-        animated: true,
-        page,
-        limitInputPixels: false,
-      })
-        .png({
-          effort: 10,
-        })
-        .toBuffer()
-
-      return sharp(frame, {
-        limitInputPixels: false,
-      })
-        .extend({
-          top: captionHeight,
-          bottom: 0,
-          left: 0,
-          right: 0,
-          background: '#fff',
-        })
-        .composite([
-          {
-            input: svg,
-            left: 0,
-            top: 0,
-          },
-        ])
-        .png({
-          effort: 10,
-        })
-        .toBuffer()
-    }),
-  )
 
   const frameHeight = pageHeight + captionHeight
 
@@ -373,33 +320,25 @@ export async function applyCaption(input: Buffer, caption: string, gif = false):
     .toBuffer()
 }
 
-export async function applyGrayscale(input: Buffer, gif = false): Promise<Buffer> {
-  const image = sharp(input, { animated: gif }).grayscale()
-
-  return gif ? image.gif().toBuffer() : image.png().toBuffer()
+export async function applyGrayscale(input: Buffer): Promise<Buffer> {
+  return sharp(input, { animated: true }).grayscale().gif().toBuffer()
 }
 
-export async function applyBlur(input: Buffer, sigma = 5, gif = false): Promise<Buffer> {
-  const image = sharp(input, { animated: gif }).blur(sigma)
-
-  return gif ? image.gif().toBuffer() : image.png().toBuffer()
+export async function applyBlur(input: Buffer, sigma = 5): Promise<Buffer> {
+  return sharp(input, { animated: true }).blur(sigma).gif().toBuffer()
 }
 
-export async function applyFlip(input: Buffer, gif = false): Promise<Buffer> {
-  const image = sharp(input, { animated: gif }).flip()
-
-  return gif ? image.gif().toBuffer() : image.png().toBuffer()
+export async function applyFlip(input: Buffer): Promise<Buffer> {
+  return sharp(input, { animated: true }).flip().gif().toBuffer()
 }
 
-export async function applyFlop(input: Buffer, gif = false): Promise<Buffer> {
-  const image = sharp(input, { animated: gif }).flop()
-
-  return gif ? image.gif().toBuffer() : image.png().toBuffer()
+export async function applyFlop(input: Buffer): Promise<Buffer> {
+  return sharp(input, { animated: true }).flop().gif().toBuffer()
 }
 
-export async function applyPixelate(input: Buffer, scale = 16, gif = false): Promise<Buffer> {
+export async function applyPixelate(input: Buffer, scale = 16): Promise<Buffer> {
   const image = sharp(input, {
-    animated: gif,
+    animated: true,
     limitInputPixels: false,
   })
 
@@ -412,32 +351,22 @@ export async function applyPixelate(input: Buffer, scale = 16, gif = false): Pro
 
   const pages = metadata.pages ?? 1
 
-  if (scale < 1) scale = 1
+  scale = Number.isFinite(scale) ? Math.max(1, scale) : 1
 
   const pixelWidth = Math.max(1, Math.round(width / scale))
   const pixelHeight = Math.max(1, Math.round(height / scale))
 
-  if (!gif || pages <= 1) {
-    const small = await sharp(input, { limitInputPixels: false })
-      .resize(pixelWidth, pixelHeight, { kernel: 'nearest', fit: 'fill' })
-      .png()
-      .toBuffer()
-
-    return sharp(small).resize(width, height, { kernel: 'nearest', fit: 'fill' }).png().toBuffer()
-  }
-
   const frames: Buffer[] = []
 
   for (let page = 0; page < pages; page++) {
-    const small = await sharp(input, {
+    const frame = await sharp(input, {
       page,
       limitInputPixels: false,
     })
       .resize(pixelWidth, pixelHeight, { kernel: 'nearest', fit: 'fill' })
+      .resize(width, height, { kernel: 'nearest', fit: 'fill' })
       .png()
       .toBuffer()
-
-    const frame = await sharp(small).resize(width, height, { kernel: 'nearest', fit: 'fill' }).png().toBuffer()
 
     frames.push(frame)
   }

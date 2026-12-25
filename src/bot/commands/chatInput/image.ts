@@ -78,38 +78,6 @@ createApplicationCommand({
           },
           required: true,
         },
-        {
-          type: ApplicationCommandOptionType.String,
-          name: {
-            global: 'format',
-            'pt-BR': 'formato',
-            'es-ES': 'formato',
-          },
-          description: {
-            global: 'The format to send the image in',
-            'pt-BR': 'O formato para enviar a imagem',
-            'es-ES': 'El formato para enviar la imagen',
-          },
-          choices: [
-            {
-              name: {
-                global: 'Image',
-                'pt-BR': 'Imagem',
-                'es-ES': 'Imagen',
-              },
-              value: 'png',
-            },
-            {
-              name: {
-                global: 'GIF',
-                'pt-BR': 'GIF',
-                'es-ES': 'GIF',
-              },
-              value: 'gif',
-            },
-          ],
-          required: false,
-        },
       ],
     },
     {
@@ -138,38 +106,6 @@ createApplicationCommand({
             'es-ES': 'La imagen para convertir a escala de grises',
           },
           required: true,
-        },
-        {
-          type: ApplicationCommandOptionType.String,
-          name: {
-            global: 'format',
-            'pt-BR': 'formato',
-            'es-ES': 'formato',
-          },
-          description: {
-            global: 'The format to send the image in',
-            'pt-BR': 'O formato para enviar a imagem',
-            'es-ES': 'El formato para enviar la imagen',
-          },
-          choices: [
-            {
-              name: {
-                global: 'Image',
-                'pt-BR': 'Imagem',
-                'es-ES': 'Imagen',
-              },
-              value: 'png',
-            },
-            {
-              name: {
-                global: 'GIF',
-                'pt-BR': 'GIF',
-                'es-ES': 'GIF',
-              },
-              value: 'gif',
-            },
-          ],
-          required: false,
         },
       ],
     },
@@ -216,38 +152,6 @@ createApplicationCommand({
           maxValue: 20,
           required: false,
         },
-        {
-          type: ApplicationCommandOptionType.String,
-          name: {
-            global: 'format',
-            'pt-BR': 'formato',
-            'es-ES': 'formato',
-          },
-          description: {
-            global: 'The format to send the image in',
-            'pt-BR': 'O formato para enviar a imagem',
-            'es-ES': 'El formato para enviar la imagen',
-          },
-          choices: [
-            {
-              name: {
-                global: 'Image',
-                'pt-BR': 'Imagem',
-                'es-ES': 'Imagen',
-              },
-              value: 'png',
-            },
-            {
-              name: {
-                global: 'GIF',
-                'pt-BR': 'GIF',
-                'es-ES': 'GIF',
-              },
-              value: 'gif',
-            },
-          ],
-          required: false,
-        },
       ],
     },
     {
@@ -276,38 +180,6 @@ createApplicationCommand({
             'es-ES': 'La imagen para voltear verticalmente',
           },
           required: true,
-        },
-        {
-          type: ApplicationCommandOptionType.String,
-          name: {
-            global: 'format',
-            'pt-BR': 'formato',
-            'es-ES': 'formato',
-          },
-          description: {
-            global: 'The format to send the image in',
-            'pt-BR': 'O formato para enviar a imagem',
-            'es-ES': 'El formato para enviar la imagen',
-          },
-          choices: [
-            {
-              name: {
-                global: 'Image',
-                'pt-BR': 'Imagem',
-                'es-ES': 'Imagen',
-              },
-              value: 'png',
-            },
-            {
-              name: {
-                global: 'Image',
-                'pt-BR': 'Imagem',
-                'es-ES': 'Imagen',
-              },
-              value: 'gif',
-            },
-          ],
-          required: false,
         },
       ],
     },
@@ -338,38 +210,6 @@ createApplicationCommand({
           },
           required: true,
         },
-        {
-          type: ApplicationCommandOptionType.String,
-          name: {
-            global: 'format',
-            'pt-BR': 'formato',
-            'es-ES': 'formato',
-          },
-          description: {
-            global: 'The format to send the image in',
-            'pt-BR': 'O formato para enviar a imagem',
-            'es-ES': 'El formato para enviar la imagen',
-          },
-          choices: [
-            {
-              name: {
-                global: 'Image',
-                'pt-BR': 'Imagem',
-                'es-ES': 'Imagen',
-              },
-              value: 'png',
-            },
-            {
-              name: {
-                global: 'GIF',
-                'pt-BR': 'GIF',
-                'es-ES': 'GIF',
-              },
-              value: 'gif',
-            },
-          ],
-          required: false,
-        },
       ],
     },
     {
@@ -398,38 +238,6 @@ createApplicationCommand({
             'es-ES': 'La imagen para agregar un globo de texto ',
           },
           required: true,
-        },
-        {
-          type: ApplicationCommandOptionType.String,
-          name: {
-            global: 'format',
-            'pt-BR': 'formato',
-            'es-ES': 'formato',
-          },
-          description: {
-            global: 'The format to send the image in',
-            'pt-BR': 'O formato para enviar a imagem',
-            'es-ES': 'El formato para enviar la imagen',
-          },
-          choices: [
-            {
-              name: {
-                global: 'Image',
-                'pt-BR': 'Imagem',
-                'es-ES': 'Imagen',
-              },
-              value: 'png',
-            },
-            {
-              name: {
-                global: 'GIF',
-                'pt-BR': 'GIF',
-                'es-ES': 'GIF',
-              },
-              value: 'gif',
-            },
-          ],
-          required: false,
         },
       ],
     },
@@ -578,38 +386,6 @@ createApplicationCommand({
           },
           required: false,
         },
-        {
-          type: ApplicationCommandOptionType.String,
-          name: {
-            global: 'format',
-            'pt-BR': 'formato',
-            'es-ES': 'formato',
-          },
-          description: {
-            global: 'The format to send the image in',
-            'pt-BR': 'O formato para enviar a imagem',
-            'es-ES': 'El formato para enviar la imagen',
-          },
-          choices: [
-            {
-              name: {
-                global: 'Image',
-                'pt-BR': 'Imagem',
-                'es-ES': 'Imagen',
-              },
-              value: 'png',
-            },
-            {
-              name: {
-                global: 'GIF',
-                'pt-BR': 'GIF',
-                'es-ES': 'GIF',
-              },
-              value: 'gif',
-            },
-          ],
-          required: false,
-        },
       ],
     },
   ],
@@ -621,134 +397,134 @@ createApplicationCommand({
     const { caption, grayscale, blur, flip, flop, 'speech-bubble': speechBubble, petpet, gif, pixelate } = options
 
     if (caption) {
-      const { attachment, text, format } = caption
+      const { attachment, text } = caption
 
       const buffer = await makeRequest(attachment.url, {
         method: RequestMethod.GET,
         response: ResponseType.BUFFER,
       })
 
-      const captioned = await applyCaption(buffer, text, format === 'gif')
+      const captioned = await applyCaption(buffer, text)
 
       await client.api.interactions.respond(interaction, {
         attachments: [
           {
             id: 0,
-            filename: `captioned.${format ?? 'png'}`,
+            filename: 'captioned.gif',
           },
         ],
         files: [
           {
-            name: `captioned.${format ?? 'png'}`,
+            name: 'captioned.gif',
             data: captioned,
           },
         ],
       })
     } else if (grayscale) {
-      const { attachment, format } = grayscale
+      const { attachment } = grayscale
 
       const buffer = await makeRequest(attachment.url, {
         method: RequestMethod.GET,
         response: ResponseType.BUFFER,
       })
 
-      const grayscaled = await applyGrayscale(buffer, format === 'gif')
+      const grayscaled = await applyGrayscale(buffer)
 
       await client.api.interactions.respond(interaction, {
         attachments: [
           {
             id: 0,
-            filename: `grayscaled.${format ?? 'png'}`,
+            filename: 'grayscaled.gif',
           },
         ],
         files: [
           {
-            name: `grayscaled.${format ?? 'png'}`,
+            name: 'grayscaled.gif',
             data: grayscaled,
           },
         ],
       })
     } else if (blur) {
-      const { attachment, strength, format } = blur
+      const { attachment, strength } = blur
 
       const buffer = await makeRequest(attachment.url, {
         method: RequestMethod.GET,
         response: ResponseType.BUFFER,
       })
 
-      const blurred = await applyBlur(buffer, strength, format === 'gif')
+      const blurred = await applyBlur(buffer, strength)
 
       await client.api.interactions.respond(interaction, {
         attachments: [
           {
             id: 0,
-            filename: `blurred.${format ?? 'png'}`,
+            filename: 'blurred.gif',
           },
         ],
         files: [
           {
-            name: `blurred.${format ?? 'png'}`,
+            name: 'blurred.gif',
             data: blurred,
           },
         ],
       })
     } else if (flip) {
-      const { attachment, format } = flip
+      const { attachment } = flip
 
       const buffer = await makeRequest(attachment.url, {
         method: RequestMethod.GET,
         response: ResponseType.BUFFER,
       })
 
-      const flipped = await applyFlip(buffer, format === 'gif')
+      const flipped = await applyFlip(buffer)
 
       await client.api.interactions.respond(interaction, {
         attachments: [
           {
             id: 0,
-            filename: `flipped.${format ?? 'png'}`,
+            filename: 'flipped.gif',
           },
         ],
         files: [
           {
-            name: `flipped.${format ?? 'png'}`,
+            name: 'flipped.gif',
             data: flipped,
           },
         ],
       })
     } else if (flop) {
-      const { attachment, format } = flop
+      const { attachment } = flop
 
       const buffer = await makeRequest(attachment.url, {
         method: RequestMethod.GET,
         response: ResponseType.BUFFER,
       })
 
-      const flopped = await applyFlop(buffer, format === 'gif')
+      const flopped = await applyFlop(buffer)
 
       await client.api.interactions.respond(interaction, {
         attachments: [
           {
             id: 0,
-            filename: `flopped.${format ?? 'png'}`,
+            filename: 'flopped.gif',
           },
         ],
         files: [
           {
-            name: `flopped.${format ?? 'png'}`,
+            name: 'flopped.gif',
             data: flopped,
           },
         ],
       })
     } else if (speechBubble) {
-      const { attachment, format } = speechBubble
+      const { attachment } = speechBubble
 
       const buffer = await makeRequest(attachment.url, {
         method: RequestMethod.GET,
         response: ResponseType.BUFFER,
       })
 
-      const speechBubbled = await applySpeechBubble(buffer, undefined, format === 'gif')
+      const speechBubbled = await applySpeechBubble(buffer)
 
       await client.api.interactions.respond(interaction, {
         attachments: [
@@ -831,25 +607,25 @@ createApplicationCommand({
         ],
       })
     } else if (pixelate) {
-      const { attachment, scale, format } = pixelate
+      const { attachment, scale } = pixelate
 
       const buffer = await makeRequest(attachment.url, {
         method: RequestMethod.GET,
         response: ResponseType.BUFFER,
       })
 
-      const pixelated = await applyPixelate(buffer, scale, format === 'gif')
+      const pixelated = await applyPixelate(buffer, scale)
 
       await client.api.interactions.respond(interaction, {
         attachments: [
           {
             id: 0,
-            filename: `pixelated.${format ?? 'png'}`,
+            filename: 'pixelated.gif',
           },
         ],
         files: [
           {
-            name: `pixelated.${format ?? 'png'}`,
+            name: 'pixelated.gif',
             data: pixelated,
           },
         ],
