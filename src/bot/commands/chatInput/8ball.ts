@@ -1,4 +1,9 @@
-import { ApplicationCommandOptionType, ApplicationCommandType, ApplicationIntegrationType, InteractionContextType } from '@discordjs/core'
+import {
+  ApplicationCommandOptionType,
+  ApplicationCommandType,
+  ApplicationIntegrationType,
+  InteractionContextType,
+} from '@discordjs/core'
 import createApplicationCommand from '../../../builders/command'
 import { t } from '../../../utils/localization'
 
@@ -49,8 +54,10 @@ createApplicationCommand({
   async run(interaction, option, client) {
     const l = interaction.locale
 
+    const { question } = option
+
     await client.api.interactions.respond(interaction, {
-      content: t(l, responseKeys[Math.floor(Math.random() * responseKeys.length)]!),
+      content: `-# ↪ ${question}\n${t(l, responseKeys[Math.floor(Math.random() * responseKeys.length)]!)}`,
     })
   },
 })
