@@ -76,14 +76,14 @@ createApplicationCommand({
     const response = responses[Math.floor(Math.random() * responses.length)]!
 
     if ('text' in response && URL.canParse(response.text)) {
-      const data = await makeRequest(response.text, {
+      const gif = await makeRequest(response.text, {
         method: RequestMethod.GET,
         response: ResponseType.BUFFER,
       })
 
       await client.api.interactions.respond(interaction, {
         content: `-# ↪ ${question}`,
-        files: [{ name: '8ball.gif', data }],
+        files: [{ name: '8ball.gif', data: gif }],
       })
 
       return
