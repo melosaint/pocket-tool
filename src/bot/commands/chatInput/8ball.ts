@@ -5,7 +5,9 @@ import {
   InteractionContextType,
 } from '@discordjs/core'
 import createApplicationCommand from '../../../builders/command'
+import { makeRequest } from '../../../utils/request'
 import { t } from '../../../utils/localization'
+import { RequestMethod, ResponseType } from '../../../types/types'
 
 const responses = [
   { key: 'commands.8ball.responses.positive_1' },
@@ -17,22 +19,21 @@ const responses = [
   { key: 'commands.8ball.responses.negative_1' },
   { key: 'commands.8ball.responses.negative_2' },
   { key: 'commands.8ball.responses.negative_3' },
+  { text: '...' },
   {
     text: 'https://media.discordapp.net/attachments/1335601054406017024/1584925690703380572/uncaption.gif?ex=6b311293&is=6b2fc113&hm=cd3a4bc05cf180d6b3ef9b0552579821930ed28f5eb33f793065b60efe4aa22d',
   },
   {
     text: 'https://media.discordapp.net/attachments/1461466344146075844/1576309935359402065/image0.gif?ex=6b30b5c7&is=6b2f6447&hm=f508f0cf7d1917d3e61f7c7aba588ab9693a9090c34f95baeb831ea5dd9e2396',
   },
-  { text: '...' },
   {
-    text: 'https://images-ext-1.discordapp.net/external/JDVSuag7OeWR9Vf4IuniIqMtyi_-_7zxmlCtDgLCm08/https/static.klipy.com/ii/39f2394ae36df6e199be9eb7c9fa1012/24/7c/fSlxrJ9rpG9O.mp4',
+    text: 'https://media.discordapp.net/attachments/1533875327439474879/1586404594567872686/speed.gif?ex=6b312de9&is=6b2fdc69&hm=7cbdb2cd445a19739c2ca77d2cb2924a9c1a28cf6df166a8e478b495c518e21b',
   },
-
   {
     text: 'https://media.discordapp.net/attachments/1475139877875220490/1496456719365050551/togif-3.gif?ex=6b30e76c&is=6b2f95ec&hm=a98a2d463b91cc6b10cbc27007ea1fa0f007b0e7ca9774aa5951a493700da8f1',
   },
   {
-    text: 'https://images-ext-1.discordapp.net/external/idG35lkR2WICVkBT5rikLUaZku2k4HVd9bYt5RE3PF0/https/static.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/6f/c3/BAxFdH2mP5VY.mp4',
+    text: 'https://media.discordapp.net/attachments/1533875327439474879/1586404594567872686/speed.gif?ex=6b312de9&is=6b2fdc69&hm=7cbdb2cd445a19739c2ca77d2cb2924a9c1a28cf6df166a8e478b495c518e21b',
   },
 ] as const
 
@@ -72,8 +73,22 @@ createApplicationCommand({
     const l = interaction.locale
 
     const { question } = option
-
     const response = responses[Math.floor(Math.random() * responses.length)]!
+
+    if ('text' in response && URL.canParse(response.text)) {
+      const data = await makeRequest(response.text, {
+        method: RequestMethod.GET,
+        response: ResponseType.BUFFER,
+      })
+
+      await client.api.interactions.respond(interaction, {
+        content: `-# ↪ ${question}`,
+        files: [{ name: '8ball.gif', data }],
+      })
+
+      return
+    }
+
     const answer = 'key' in response ? t(l, response.key) : response.text
 
     await client.api.interactions.respond(interaction, {
