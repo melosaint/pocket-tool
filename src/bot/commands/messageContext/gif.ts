@@ -10,7 +10,7 @@ import { emoji } from '../../../utils/markdown'
 import { makeRequest } from '../../../utils/request'
 import { RequestMethod, ResponseType } from '../../../types/types'
 import { t } from '../../../utils/localization'
-import { convertToGif } from '../../../utils/image'
+import sharp from 'sharp'
 
 createApplicationCommand({
   type: ApplicationCommandType.Message,
@@ -40,7 +40,7 @@ createApplicationCommand({
             components: [
               {
                 type: ComponentType.TextDisplay,
-                content: `${emoji('Exclamation')} ${t(l, 'commands.image.gif.missing_image')}`,
+                content: `${emoji('Exclamation')} ${t(l, 'commands.gif.missing_image')}`,
               },
             ],
           },
@@ -59,7 +59,7 @@ createApplicationCommand({
             response: ResponseType.BUFFER,
           })
 
-          const gif = await convertToGif(buffer)
+          const gif = await sharp(buffer).gif().toBuffer()
 
           return {
             name: `gif-${index + 1}.gif`,
@@ -71,9 +71,9 @@ createApplicationCommand({
       }),
     )
 
-    const validFiles = files.filter(file => file !== null)
+    const gifs = files.filter(file => file !== null)
 
-    if (!validFiles.length) {
+    if (!gifs.length) {
       await client.api.interactions.respond(interaction, {
         components: [
           {
@@ -81,7 +81,7 @@ createApplicationCommand({
             components: [
               {
                 type: ComponentType.TextDisplay,
-                content: `${emoji('Exclamation')} ${t(l, 'commands.image.gif.missing_images')}`,
+                content: `${emoji('Exclamation')} ${t(l, 'commands.gif.missing_images')}`,
               },
             ],
           },
@@ -93,8 +93,8 @@ createApplicationCommand({
     }
 
     await client.api.interactions.respond(interaction, {
-      content: `-# ${emoji('GIF')} ${t(l, 'commands.image.gif.tip')}`,
-      files: validFiles,
+      content: `-# ${emoji('GIF')} ${t(l, 'commands.gif.tip')}`,
+      files: gifs,
     })
   },
 })
