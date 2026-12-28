@@ -237,8 +237,9 @@ client.api.interactions.respond = (async (interaction, body) => {
       ? await client.api.interactions.editReply(interaction.application_id, interaction.token, body)
       : (await client.api.interactions.reply(interaction.id, interaction.token, body))!.resource!.message
   } catch (error) {
-    const code = (error as any)?.code
-    const blocked = MESSAGE_BLOCK_REASONS[code as keyof typeof MESSAGE_BLOCK_REASONS]
+    const code = (error as { code?: unknown })?.code
+    const blocked =
+      typeof code === 'number' || typeof code === 'string' ? MESSAGE_BLOCK_REASONS[Number(code)] : undefined
 
     if (!blocked) throw error
 
@@ -251,16 +252,11 @@ client.api.interactions.respond = (async (interaction, body) => {
         body.components ??= []
 
         body.components.unshift({
-          type: ComponentType.Container,
-          components: [
-            {
-              type: ComponentType.TextDisplay,
-              content: `-# ${emoji('Exclamation')} ${t(interaction.locale, 'events.interaction_create.blocked', { hyperlink: hyperlink(blocked.article, blocked.reason) })}.`,
-            },
-          ],
+          type: ComponentType.TextDisplay,
+          content: `-# ${emoji('Exclamation')} ${t(interaction.locale, 'events.interaction_create.blocked', { hyperlink: hyperlink(blocked.article, blocked.reason) })}`,
         })
       } else {
-        body.content = `-# ${emoji('Exclamation')} ${t(interaction.locale, 'events.interaction_create.blocked', { hyperlink: hyperlink(blocked.article, blocked.reason) })}.`
+        body.content = `-# ${emoji('Exclamation')} ${t(interaction.locale, 'events.interaction_create.blocked', { hyperlink: hyperlink(blocked.article, blocked.reason) })}`
       }
     }
 

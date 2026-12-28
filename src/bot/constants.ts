@@ -81,7 +81,7 @@ export enum Emoji {
   Layout = '<:layout:1585320704642130071>',
 }
 
-export const MESSAGE_BLOCK_REASONS = {
+export const MESSAGE_BLOCK_REASONS: Record<number, { reason: string; article: string }> = {
   20016: {
     reason: "the channel's slowmode settings",
     article: 'https://support.discord.com/hc/en-us/articles/360016150952',
