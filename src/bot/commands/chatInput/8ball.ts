@@ -42,11 +42,11 @@ const responses = [
     link: 'https://i.ibb.co/d4f3jfCK/roundsix.gif',
   },
   {
-    link: 'https://i.ibb.co/dwn7C8dr/shaq.gif'
+    link: 'https://i.ibb.co/dwn7C8dr/shaq.gif',
   },
   {
-    link: 'https://i.ibb.co/JFvKYqKm/peak.gif'
-  }
+    link: 'https://i.ibb.co/JFvKYqKm/peak.gif',
+  },
 ] as const
 
 const textResponses = responses.filter(response => !('link' in response))
