@@ -52,11 +52,11 @@ createApplicationCommand({
     const message = interaction.data.resolved.messages[interaction.data.target_id]
 
     const date = Temporal.Now.zonedDateTimeISO().toPlainDate().toString()
-    const key = `tts:${interaction.user?.id ?? interaction.member?.user.id}:${date}`
+    const key = `tts:${(interaction.user ?? interaction.member?.user)!.id}:${date}`
 
     const usage = Number((await redis.get(key)) ?? 0)
 
-    const plus = await hasPlus((interaction.user?.id ?? interaction.member?.user.id)!, client.api)
+    const plus = await hasPlus((interaction.user ?? interaction.member?.user)!.id, client.api)
     const limit = plus ? 50 : 10
 
     if (usage >= limit) {

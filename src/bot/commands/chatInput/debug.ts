@@ -164,7 +164,7 @@ createApplicationCommand({
       filter: async i => {
         if (i.message?.id !== response.id) return false
 
-        if ((i.user?.id ?? i.member?.user.id) !== (interaction.user?.id ?? interaction.member?.user.id)) {
+        if ((i.user ?? i.member?.user)!.id !== (interaction.user ?? interaction.member?.user)!.id) {
           await client.api.interactions.reply(i.id, i.token, {
             content: t(l, 'commands.debug.filter'),
             flags: MessageFlags.Ephemeral,

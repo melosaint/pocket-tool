@@ -36,7 +36,7 @@ createGatewayEvent({
   event: GatewayDispatchEvents.InteractionCreate,
   async run(interaction, client) {
     console.log(
-      `Received interaction: ${interaction.id} (${InteractionType[interaction.type]}) from ${interaction.user?.username ?? interaction.member?.user.username} (${interaction.user?.id ?? interaction.member?.user.id})`,
+      `Received interaction: ${interaction.id} (${InteractionType[interaction.type]}) from ${(interaction.user ?? interaction.member?.user)!.username} (${(interaction.user ?? interaction.member?.user)!.id})`,
     )
 
     switch (interaction.type) {
@@ -70,7 +70,7 @@ async function handleApplicationCommand(interaction: APIApplicationCommandIntera
 
       const devIds = env.get('dev_ids', true)!.toArray()
 
-      if (chatInput.dev && !devIds.includes(interaction.user?.id ?? interaction.member?.user.id)) return
+      if (chatInput.dev && !devIds.includes((interaction.user ?? interaction.member?.user)!.id)) return
 
       const ephemeral =
         (
@@ -86,31 +86,29 @@ async function handleApplicationCommand(interaction: APIApplicationCommandIntera
         })
       }
 
-      if (interaction.user?.id ?? interaction.member?.user.id !== '782946852278501407') {
-        const expiration = checkCooldown(
-          interaction.data.name,
-          (interaction.user?.id ?? interaction.member?.user.id)!,
-          chatInput.cooldown,
-        )
+      const expiration = checkCooldown(
+        interaction.data.name,
+        (interaction.user ?? interaction.member?.user)!.id,
+        chatInput.cooldown,
+      )
 
-        if (expiration) {
-          await client.api.interactions.respond(interaction, {
-            components: [
-              {
-                type: ComponentType.Container,
-                components: [
-                  {
-                    type: ComponentType.TextDisplay,
-                    content: `${emoji('Exclamation')} ${t(l, 'events.interaction_create.cooldown', { command: `</${interaction.data.name}:${interaction.data.id}>`, timestamp: timestamp(expiration, TimestampStyle.RelativeTime) })}`,
-                  },
-                ],
-              },
-            ],
-            flags: MessageFlags.IsComponentsV2,
-          })
+      if (expiration) {
+        await client.api.interactions.respond(interaction, {
+          components: [
+            {
+              type: ComponentType.Container,
+              components: [
+                {
+                  type: ComponentType.TextDisplay,
+                  content: `${emoji('Exclamation')} ${t(l, 'events.interaction_create.cooldown', { command: `</${interaction.data.name}:${interaction.data.id}>`, timestamp: timestamp(expiration, TimestampStyle.RelativeTime) })}`,
+                },
+              ],
+            },
+          ],
+          flags: MessageFlags.IsComponentsV2,
+        })
 
-          return
-        }
+        return
       }
 
       try {
@@ -145,7 +143,7 @@ async function handleApplicationCommand(interaction: APIApplicationCommandIntera
 
       const devIds = env.get('dev_ids', true)!.toArray()
 
-      if (messageContext.dev && !devIds.includes(interaction.user?.id ?? interaction.member?.user.id)) return
+      if (messageContext.dev && !devIds.includes((interaction.user ?? interaction.member?.user)!.id)) return
 
       if (messageContext.defer) {
         await client.api.interactions.defer(interaction.id, interaction.token, {
@@ -153,31 +151,29 @@ async function handleApplicationCommand(interaction: APIApplicationCommandIntera
         })
       }
 
-      if (interaction.user?.id ?? interaction.member?.user.id !== '782946852278501407') {
-        const expiration = checkCooldown(
-          interaction.data.name,
-          (interaction.user?.id ?? interaction.member?.user.id)!,
-          messageContext.cooldown,
-        )
+      const expiration = checkCooldown(
+        interaction.data.name,
+        (interaction.user ?? interaction.member?.user)!.id,
+        messageContext.cooldown,
+      )
 
-        if (expiration) {
-          await client.api.interactions.respond(interaction, {
-            components: [
-              {
-                type: ComponentType.Container,
-                components: [
-                  {
-                    type: ComponentType.TextDisplay,
-                    content: `${emoji('Exclamation')} ${t(l, 'events.interaction_create.cooldown', { command: `</${interaction.data.name}:${interaction.data.id}>`, timestamp: timestamp(expiration, TimestampStyle.RelativeTime) })}`,
-                  },
-                ],
-              },
-            ],
-            flags: MessageFlags.IsComponentsV2,
-          })
+      if (expiration) {
+        await client.api.interactions.respond(interaction, {
+          components: [
+            {
+              type: ComponentType.Container,
+              components: [
+                {
+                  type: ComponentType.TextDisplay,
+                  content: `${emoji('Exclamation')} ${t(l, 'events.interaction_create.cooldown', { command: `</${interaction.data.name}:${interaction.data.id}>`, timestamp: timestamp(expiration, TimestampStyle.RelativeTime) })}`,
+                },
+              ],
+            },
+          ],
+          flags: MessageFlags.IsComponentsV2,
+        })
 
-          return
-        }
+        return
       }
 
       try {
@@ -208,7 +204,7 @@ async function handleApplicationCommand(interaction: APIApplicationCommandIntera
 
       const devIds = env.get('dev_ids', true)!.toArray()
 
-      if (userContext.dev && !devIds.includes(interaction.user?.id ?? interaction.member?.user.id)) return
+      if (userContext.dev && !devIds.includes((interaction.user ?? interaction.member?.user)!.id)) return
 
       if (userContext.defer) {
         await client.api.interactions.defer(interaction.id, interaction.token, {
@@ -216,31 +212,29 @@ async function handleApplicationCommand(interaction: APIApplicationCommandIntera
         })
       }
 
-      if (interaction.user?.id ?? interaction.member?.user.id !== '782946852278501407') {
-        const expiration = checkCooldown(
-          interaction.data.name,
-          (interaction.user?.id ?? interaction.member?.user.id)!,
-          userContext.cooldown,
-        )
+      const expiration = checkCooldown(
+        interaction.data.name,
+        (interaction.user ?? interaction.member?.user)!.id,
+        userContext.cooldown,
+      )
 
-        if (expiration) {
-          await client.api.interactions.respond(interaction, {
-            components: [
-              {
-                type: ComponentType.Container,
-                components: [
-                  {
-                    type: ComponentType.TextDisplay,
-                    content: `${emoji('Exclamation')} ${t(l, 'events.interaction_create.cooldown', { command: `</${interaction.data.name}:${interaction.data.id}>`, timestamp: timestamp(expiration, TimestampStyle.RelativeTime) })}`,
-                  },
-                ],
-              },
-            ],
-            flags: MessageFlags.IsComponentsV2,
-          })
+      if (expiration) {
+        await client.api.interactions.respond(interaction, {
+          components: [
+            {
+              type: ComponentType.Container,
+              components: [
+                {
+                  type: ComponentType.TextDisplay,
+                  content: `${emoji('Exclamation')} ${t(l, 'events.interaction_create.cooldown', { command: `</${interaction.data.name}:${interaction.data.id}>`, timestamp: timestamp(expiration, TimestampStyle.RelativeTime) })}`,
+                },
+              ],
+            },
+          ],
+          flags: MessageFlags.IsComponentsV2,
+        })
 
-          return
-        }
+        return
       }
 
       try {
